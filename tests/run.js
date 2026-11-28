@@ -37,6 +37,9 @@ function fixture({ withSleepToday = true, seenWorkoutsHoursAgo = 3 } = {}) {
   if (withSleepToday) files["inbox/health-20261125-070200.json"] = JSON.stringify({ date: "Nov 25, 2026 at 7:02 AM", sleep:
     "Core~Nov 24, 2026 at 10:00 PM~Nov 25, 2026 at 12:00 AM;Deep~Nov 25, 2026 at 12:00 AM~Nov 25, 2026 at 1:00 AM;REM~Nov 25, 2026 at 1:00 AM~Nov 25, 2026 at 2:00 AM;" +
     "Awake~Nov 25, 2026 at 2:00 AM~Nov 25, 2026 at 2:10 AM;Asleep~Nov 25, 2026 at 3:00 AM~Nov 25, 2026 at 6:00 AM;Awake~Nov 25, 2026 at 4:00 AM~Nov 25, 2026 at 4:10 AM" });
+  // A later, shorter sync of the same night (only the last part) must not shrink it
+  if (withSleepToday) files["inbox/health-20261125-210000.json"] = JSON.stringify({ date: "Nov 25, 2026 at 9:00 PM", sleep:
+    "Asleep~Nov 25, 2026 at 3:00 AM~Nov 25, 2026 at 6:00 AM;Awake~Nov 25, 2026 at 4:00 AM~Nov 25, 2026 at 4:10 AM" });
   return files;
 }
 
@@ -102,6 +105,7 @@ async function open(browser, port, files, hash = "#today") {
     check("Strength duration with thousands comma parsed (≈39.9 min)", str && Math.abs(str.m - 39.9) < .2, str);
     const sl = await p.evaluate(() => healthOn("2026-11-25"));
     check("Sleep: Watch stages + other-source 'Asleep' combined (410 min)", sl && sl.sleepMin === 410, sl && sl.sleepMin);
+    check("Sleep: a later partial sync does not shrink the night", sl && sl.sleepMin === 410 && sl.bed === "22:00", sl && [sl.sleepMin, sl.bed]);
     check("Sleep: stages kept from the Watch", sl && sl.stages && sl.stages.deep === 60 && sl.stages.rem === 60);
 
     // Sync health
