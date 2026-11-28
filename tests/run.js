@@ -162,6 +162,18 @@ async function open(browser, port, files, hash = "#today") {
     await p.evaluate(() => scrollTo(0, 600)); await p.click("#brandHome", { timeout: 2000 }).catch(() => {}); await p.waitForTimeout(700);
     check("Tapping the title goes to Today, top of page", await p.evaluate(() => location.hash === "#today" && date === todayStr() && scrollY < 5));
 
+    // Weekend swap (Sat Nov 28 <-> Sun Nov 29)
+    await p.evaluate(() => { date = "2026-11-28"; location.hash = "#today"; render(); }); await p.waitForTimeout(300);
+    const before = await p.evaluate(() => [sessionState("2026-11-28").p.title, sessionState("2026-11-29").p.title, dayFuel("2026-11-28").tier, dayFuel("2026-11-29").tier]);
+    await p.click('[data-act="weekendSwap"]', { timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400);
+    const after = await p.evaluate(() => [sessionState("2026-11-28").p.title, sessionState("2026-11-29").p.title, dayFuel("2026-11-28").tier, dayFuel("2026-11-29").tier]);
+    check("Weekend swap: Saturday and Sunday sessions trade places", before[0] === after[1] && before[1] === after[0] && before[0] !== before[1], [before, after]);
+    check("Weekend swap: big-day fuel moves with the session", before[2] === after[3] && before[3] === after[2], [before, after]);
+    check("Weekend swap: other weekends unaffected", await p.evaluate(() => sessionState("2026-12-05").p.title === S().plan[5].title));
+    await p.click('[data-act="weekendSwap"][data-on="0"]', { timeout: 2000 }).catch(() => {}); await p.waitForTimeout(400);
+    check("Weekend swap: Undo restores the plan", await p.evaluate(() => sessionState("2026-11-28").p.title === S().plan[5].title));
+    await p.evaluate(() => { date = todayStr(); render(); });
+
     // Pure functions
     check("Liquids detected for ml (750 ml bottle)", await p.evaluate(() => liquidInfo({ quantity: "750 ml", product_name: "Olive oil" }).liq));
     const lab = await p.evaluate(() => parseLabel("Nutrition Facts\nServing size 2 tbsp (30 g)\nCalories 140\nTotal Fat 14g\nTotal Carbohydrate 1g\nProtein 0g"));
