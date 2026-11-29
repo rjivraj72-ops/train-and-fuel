@@ -207,6 +207,33 @@ async function open(browser, port, files, hash = "#today") {
     check("Sync warning offers Run buttons", await B.p.$$eval(".syncnote a[href^='shortcuts://']", a => a.length === 2).catch(() => false));
     check("No script errors (scenario B)", B.errs.length === 0, B.errs);
     await B.ctx.close();
+
+    /* ===== Scenario C: iPhone Duo inner screen, landscape ===== */
+    {
+      const ctx = await browser.newContext({ ...devices["iPhone 13"], viewport: { width: 920, height: 650 }, timezoneId: "America/Vancouver" });
+      await ctx.clock.install({ time: new Date(NOW) });
+      await ctx.addInitScript(() => { localStorage.setItem("tf-github", JSON.stringify({ repo: "test/data", token: "test" })); });
+      const p2 = await ctx.newPage(); const e2 = []; p2.on("pageerror", e => e2.push(e.message));
+      const fc = fixture();
+      await p2.route("https://api.github.com/**", r => { const m = new URL(r.request().url()).pathname.match(/contents\/(.*)$/); const key = m ? decodeURIComponent(m[1]).replace(/\/$/, "") : "";
+        if (r.request().method() !== "GET") return r.fulfill({ json: { content: { sha: "n" } } });
+        if (!m) return r.fulfill({ json: { private: true, permissions: { push: true } } });
+        if (key === "inbox") return r.fulfill({ json: [] });
+        const f = fc[key]; if (f == null) return r.fulfill({ status: 404, json: {} });
+        return r.fulfill({ json: { sha: "s", content: Buffer.from(typeof f === "string" ? f : JSON.stringify(f)).toString("base64") } }); });
+      await p2.goto(`http://localhost:${port}/index.html#today`);
+      await p2.waitForFunction(() => typeof lastLoad !== "undefined" && lastLoad > 0, null, { timeout: 15000 }); await p2.waitForTimeout(800);
+      const lay = await p2.evaluate(() => { const t = document.querySelector(".tabs").getBoundingClientRect(); const v = getComputedStyle(document.querySelector("#main > .view"));
+        return { rail: t.width < 120 && t.height > 500, cols: v.columnCount, wide: document.body.classList.contains("wide") }; });
+      check("Duo landscape: tabs move to a side rail", lay.rail, lay);
+      check("Duo landscape: Today shows two columns of cards", String(lay.cols) === "2", lay);
+      await p2.evaluate(() => { location.hash = "#coach"; }); await p2.waitForTimeout(500);
+      await p2.focus("#chatIn").catch(() => {}); await p2.waitForTimeout(500);
+      const al = await p2.evaluate(() => { const c = document.querySelector("#composer").getBoundingClientRect(), l = document.querySelector("#chatLog").getBoundingClientRect(); return { pin: document.querySelector("#composer").classList.contains("pin"), dl: Math.round(Math.abs(c.left + 18 - l.left)), w: Math.round(c.width), cl: Math.round(c.left), ll: Math.round(l.left) }; });
+      check("Duo landscape: pinned message box lines up with the chat", al.pin && al.dl < 30, al);
+      check("No script errors (Duo landscape)", e2.length === 0, e2);
+      await ctx.close();
+    }
   } catch (e) {
     check("Test run finished without crashing", false, e.message);
   } finally {
