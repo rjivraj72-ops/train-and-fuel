@@ -1038,7 +1038,11 @@ function swapHTML(d){const sat=swapSat(d);if(!sat)return"";const s=S(),sun=addDa
   const other=dow(d)===6?sun:sat,on=isSwapped(d),oth=s.plan[planIdx(other)],me=s.plan[planIdx(d)];
   const lbl=me.kind!=="rest"&&oth.kind==="rest"?`Move ${me.title} to ${DOW[dow(other)]}`:me.kind==="rest"&&oth.kind!=="rest"?`Do ${oth.title} today instead`:`Swap with ${DOW[dow(other)]}`;
   return`<div class="row wrap swaprow">${on?`<span class="pill cool">⇄ Swapped with ${DOW[dow(other)]}</span>`:""}<button type="button" class="btn sm ${on?"ghost":"line"}" data-act="weekendSwap" data-sat="${sat}" data-on="${on?0:1}">${on?"Undo swap":"⇄ "+esc(lbl)}</button></div>`}
-function dayFuel(d){const s=S(),i=planIdx(d),p=s.plan[i];let tier=(s.fuelDays||[])[i]||defaultFuel(p),auto=false;const load=dayLoad(d);
+/* Recovery week (settings.main.recovery = {from,to,note}): no planned sessions, rest-day fuel; anything logged still counts. */
+function inRecovery(d){const r=S().recovery;return !!(r&&r.from&&d>=r.from&&d<=(r.to||r.from))}
+function planOn(d){if(inRecovery(d)){const r=S().recovery;return{title:"Recovery day",detail:r.detail||"Walk, easy cardio, bands or bodyweight. Nothing heavy.",kind:"rest"}}return S().plan[planIdx(d)]}
+function recoveryLine(){const r=S().recovery,t=todayStr();if(!r||!r.to||r.to<t)return"";return`RECOVERY WEEK ${r.from} to ${r.to}${r.note?": "+r.note:""}. No planned sessions these days: never call a day missed or push training; anything he logs (walks, light cardio, bands, bodyweight) is a bonus. Keep the focus on protein, water, sleep and the kitchen close.\n`}
+function dayFuel(d){const s=S(),i=planIdx(d),p=planOn(d);let tier=inRecovery(d)?"light":(s.fuelDays||[])[i]||defaultFuel(p),auto=false;const load=dayLoad(d);
   if(tier!=="hard"&&(load>=120||burnOn(d)>=(+s.bigBurn||700))){tier="hard";auto=true}
   const up=s.fuelUp==null?300:+s.fuelUp,down=s.fuelDown==null?0:+s.fuelDown;
   let extra=tier==="hard"?up:tier==="light"?-down:0,scaled=false;
@@ -1069,7 +1073,7 @@ function awayFromHome(){try{const now=Date.now();const off=tz=>{const f=new Intl
 function isFlex(d){return flexDayForWeek(weekStart(d))===d}
 function dayDone(d){const t=todayStr();if(d<t)return true;if(d>t)return false;if(isFlex(d))return false;return hm2min(nowHM())>=hm2min(S().close)}
 function sessionState(d){
-  const s=S(),p=s.plan[planIdx(d)],all=workoutsOn(d),ws=all.filter(isTrain),t=todayStr();
+  const s=S(),p=planOn(d),all=workoutsOn(d),ws=all.filter(isTrain),t=todayStr();
   const done=ws.some(w=>w.type!=="yoga")||(p.kind==="rest"&&false);
   if(p.kind==="rest")return{p,st:"rest",label:ws.length?"Recovery · active":"Recovery",ws,all};
   if(done)return{p,st:"done",label:"Completed",ws,all};
@@ -1153,7 +1157,7 @@ function recordsCard(){let rc;try{rc=records()}catch{return""}let seen={};try{se
   const f=rc.fresh.filter(x=>!seen[x.key]);if(!f.length)return"";
   return`<section class="card recs"><div class="eyebrow">🏆 New record${f.length>1?"s":""}</div>${f.map(x=>`<div class="rec"><span class="ri">${x.icon}</span><span>${x.text}</span></div>`).join("")}<button type="button" class="btn sm ghost" data-act="recSeen" data-k="${esc(f.map(x=>x.key).join("|"))}" style="margin-top:8px">Nice 🙌</button></section>`}
 function recordsLine(){let rc;try{rc=records()}catch{return""}const s=S();
-  return`TRAINING BLOCK: ${(()=>{const b=blockInfo(todayStr());return b?`${b.label}. ${b.light?"This is the lighter week: same sessions, about a third less volume (shorter classes or fewer sets, easier intervals, no maxing). If they ask about pushing harder, remind them once that easing off this week is the plan, and that next week starts a new build.":"Build week: progress gradually (a little more weight, reps or interval time than last week); week "+(b.len)+" is the lighter week."}`:"not set up"})()}
+  return`${recoveryLine()}TRAINING BLOCK: ${(()=>{const b=blockInfo(todayStr());return b?`${b.label}. ${b.light?"This is the lighter week: same sessions, about a third less volume (shorter classes or fewer sets, easier intervals, no maxing). If they ask about pushing harder, remind them once that easing off this week is the plan, and that next week starts a new build.":"Build week: progress gradually (a little more weight, reps or interval time than last week); week "+(b.len)+" is the lighter week."}`:"not set up"})()}
 SLEEP (Apple Watch): ${(()=>{const t=todayStr();const L=[0,1,2,3,4,5,6].map(i=>addDays(t,-i)).map(d=>[d,healthOn(d)]).filter(([,h])=>h?.sleepMin);if(!L.length)return"no data yet";const a=L.reduce((x,[,h])=>x+h.sleepMin,0)/L.length;return`last 7 nights avg ${fmtHM(Math.round(a))}, ${L.filter(([d,h])=>h.sleepMin>=sleepTarget(d)).length} of ${L.length} at goal (goal ${fmtHM(sleepTarget(t))} tonight; 6h most nights, 7.5h on the weekend sleep-in: Saturday if Saturday night was 7h+, otherwise Sunday; this weekend it is ${(()=>{const w=dow(t);const sat=w===6?t:w===0?addDays(t,-1):addDays(t,6-w);return DOW[dow(sleepInDay(sat))]})()}). Mention sleep only when it bears on training, recovery or food, or when asked.`})()}
 RECORDS: biggest strength session ${rc.vol?n0(rc.vol.value)+" lb ("+rc.vol.name+", "+rc.vol.date+")":"none yet"}; longest run ${rc.longRun?n1(rc.longRun.value)+" km ("+rc.longRun.date+")":"none yet"}; clean-night streak now ${rc.clean.cur} (best ${rc.clean.best}); ${s.proteinMin} g+ protein streak now ${rc.protein.cur} (best ${rc.protein.best}).${rc.fresh.length?" NEW IN THE LAST 2 DAYS (celebrate each once, in one specific line, unless you already did in the recent chat): "+rc.fresh.map(x=>x.text.replace(/<[^>]+>/g,"")).join("; ")+".":""}\n`}
 function challengeStatus(){const ch=kickoff?.challenge;if(!ch||!Array.isArray(ch.days)||!ch.days.length)return null;const t=todayStr(),s=S();
@@ -1301,7 +1305,8 @@ function vToday(){
   <section class="card">
     <div class="head"><div><div class="eyebrow">${isT?"Today's session":"Session · "+longD(d)}</div><h2>${esc(ss.p.title)}</h2><p class="sub">${esc(ss.p.detail)}</p></div>
       <span class="pill ${ss.st==="done"?"good":ss.st==="today"?"acc":ss.st==="miss"?"bad":""}">${ss.label}</span></div>
-    ${d>=todayStr()?swapHTML(d):isSwapped(d)?`<div class="row swaprow"><span class="pill cool">⇄ Swapped weekend</span></div>`:""}
+    ${inRecovery(d)?`<div class="row wrap swaprow"><span class="pill good">🌿 Recovery week · ${short(S().recovery.from)}–${short(S().recovery.to)}</span>${d>=todayStr()?`<button type="button" class="btn sm ghost" data-act="endRecovery">End recovery week</button>`:""}</div>`:""}
+    ${inRecovery(d)?"":d>=todayStr()?swapHTML(d):isSwapped(d)?`<div class="row swaprow"><span class="pill cool">⇄ Swapped weekend</span></div>`:""}
     ${isT&&ss.p.kind!=="rest"?readinessHTML(d):""}
     ${ss.all.length?`<div class="list" style="margin-top:8px">${ss.all.map(wItem).join("")}</div>`:""}
     <div class="row" style="margin-top:12px;gap:8px"><button class="btn line" style="flex:1" data-act="addWorkout">Log workout</button><button class="btn" style="flex:1" data-act="wkShot" data-d="${d}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Photo</button></div>
@@ -1405,7 +1410,7 @@ function vTrain(){
   const rows=[0,1,2,3,4,5,6].map(i=>{const d=addDays(ws,i),x=sessionState(d),flex=isFlex(d);
     const det=x.ws.length?"Logged: "+x.ws.map(w=>w.name).join(", "):x.p.detail;
     return`<div class="pday ${x.st}"><span class="bar"></span><div class="dw">${DOW[dow(d)]}<span>${short(d)}</span></div><div><div class="ti">${esc(x.p.title)} ${flex?'<span class="pill cool">Flex day</span>':""}</div><div class="de">${esc(det)}</div></div><span class="pill ${x.st==="done"?"good":x.st==="today"?"acc":x.st==="miss"?"bad":""}">${x.label}</span></div>`}).join("");
-  const planned=[0,1,2,3,4,5,6].filter(i=>s.plan[planIdx(addDays(ws,i))].kind!=="rest").length,done=[0,1,2,3,4,5,6].filter(i=>sessionState(addDays(ws,i)).st==="done").length;
+  const planned=[0,1,2,3,4,5,6].filter(i=>planOn(addDays(ws,i)).kind!=="rest").length,done=[0,1,2,3,4,5,6].filter(i=>sessionState(addDays(ws,i)).st==="done").length;
   const vol=ww.filter(w=>w.type==="strength").reduce((a,w)=>a+(+w.volumeKg||0),0),km=ww.filter(w=>w.type==="run").reduce((a,w)=>a+(+w.distanceKm||0),0);
   const pr=prs(),rec=allWorkouts().slice(0,10);
   return`<div class="view">
@@ -2003,7 +2008,7 @@ function savedSheet(m){
   });
 }
 function workoutSheet(w){
-  const isNew=!w;const s=S();const p=s.plan[planIdx(date)];
+  const isNew=!w;const s=S();const p=planOn(date);
   w=w||{type:p.kind==="strength"?"strength":p.kind==="cardio"?"run":p.kind==="cross"?"cross":"yoga",name:p.kind==="rest"?"":p.title,minutes:"",kcal:"",volumeKg:"",distanceKm:"",avgHr:"",note:"",date:date,time:date===todayStr()?nowHM():"07:00"};
   openSheet(`<div class="head"><h3>${isNew?"Log workout":"Edit workout"}</h3><button class="iconbtn" data-x aria-label="Close">✕</button></div>
   <form class="form" id="wForm">
@@ -2487,6 +2492,7 @@ document.addEventListener("click",async e=>{
   else if(a==="retrySync"){setSync("saving");flush()}
   else if(a==="retryLoad"){loadAll()}
   else if(a==="disconnect"){if(b.dataset.armed){try{localStorage.removeItem(CFG_KEY)}catch{};cfg=null;closeSheet();await endConv();COLS.forEach(c=>col[c]={});render()}else{b.dataset.armed="1";b.textContent="Tap again to disconnect"}}
+  else if(a==="endRecovery"){const r={...(S().recovery||{})};const y=addDays(todayStr(),-1);const st={...(col.settings.main||{})};if(r.from>y)delete st.recovery;else st.recovery={...r,to:y};await safe(store.set("settings","main",st),"Recovery week ended. Your plan is back from today.")}
   else if(a==="weekendSwap"){const sw={...(S().weekendSwap||{})};if(b.dataset.on==="1")sw[b.dataset.sat]=true;else delete sw[b.dataset.sat];haptic();await safe(store.set("settings","main",{...(col.settings.main||{}),weekendSwap:sw}),b.dataset.on==="1"?"Weekend sessions swapped":"Swap undone")}
   else if(a==="syncHealth"){settingsSheet();setTimeout(()=>document.getElementById("syncHealthBox")?.scrollIntoView({block:"start"}),50)}
   else if(a==="syncNow"){closeSheet();if(hasPending())flush();else{lastLoad=0;loadAll()}toast("Syncing")}
@@ -2540,7 +2546,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-11-28c"; /* bump on every change so phones reload */
+const BUILD="2026-11-28d"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});

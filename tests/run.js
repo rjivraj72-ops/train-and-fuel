@@ -178,6 +178,17 @@ async function open(browser, port, files, hash = "#today") {
     check("Weekend swap: Undo restores the plan", await p.evaluate(() => sessionState("2026-11-28").p.title === S().plan[5].title));
     await p.evaluate(() => { date = todayStr(); render(); });
 
+    // Recovery week (Mon Nov 30 - Sat Dec 5)
+    await p.evaluate(async () => { await store.set("settings", "main", { ...(col.settings.main || {}), recovery: { from: "2026-11-30", to: "2026-12-05", note: "travel; shoulder rest" } }); });
+    const rec = await p.evaluate(() => ({ mon: sessionState("2026-11-30").p.title, kind: sessionState("2026-12-01").st, sun: sessionState("2026-11-29").p.title,
+      sunPlan: S().plan[0] && sessionState("2026-11-29").p.kind, fuel: dayFuel("2026-12-03").tier, ctx: recoveryLine(), after: sessionState("2026-12-07").p.title, mon7: S().plan[0].title }));
+    check("Recovery week: days show 'Recovery day', not a planned session", rec.mon === "Recovery day" && rec.kind === "rest", rec);
+    check("Recovery week: days outside it keep the normal plan", rec.after === rec.mon7, rec);
+    check("Recovery week: rest-day fuel target", rec.fuel === "light", rec.fuel);
+    check("Recovery week: the Coach is told", /RECOVERY WEEK 2026-11-30 to 2026-12-05/.test(rec.ctx));
+    check("Recovery week: no missed sessions in the weekly score", await p.evaluate(() => { const w = weekScore("2026-11-29"); return w.planned <= 1; }));
+    await p.evaluate(async () => { const st = { ...(col.settings.main || {}) }; delete st.recovery; await store.set("settings", "main", st); });
+
     // Pure functions
     check("Liquids detected for ml (750 ml bottle)", await p.evaluate(() => liquidInfo({ quantity: "750 ml", product_name: "Olive oil" }).liq));
     const lab = await p.evaluate(() => parseLabel("Nutrition Facts\nServing size 2 tbsp (30 g)\nCalories 140\nTotal Fat 14g\nTotal Carbohydrate 1g\nProtein 0g"));
