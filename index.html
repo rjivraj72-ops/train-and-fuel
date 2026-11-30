@@ -18,6 +18,12 @@ try{applyTheme(localStorage.getItem("tf-theme")||"auto")}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Touch screens: the page itself never scrolls; only #scroller does. Fixed bars (tabs) stay put, no iOS bounce drags them. */
+@media (pointer:coarse){
+  :root{padding:0}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  #scroller{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+  .top{top:0!important}
+}
 html,body{overscroll-behavior-y:none}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* Layout: one phone-width column, sticky date header, fixed bottom tab bar, bottom sheets for every form. Dark-first. */
 :root{
@@ -609,7 +615,7 @@ body.wide .rxbar .rx{flex:none;min-width:58px}
 </style>
 </head>
 <body>
-<div class="app">
+<div id="scroller"><div class="app">
   <header class="top">
     <a class="brand" id="brandHome" href="#today" aria-label="Train &amp; Fuel, go to Today" style="color:inherit;text-decoration:none">Train <b>&amp;</b> Fuel</a>
     <div class="sp"></div>
@@ -623,7 +629,7 @@ body.wide .rxbar .rx{flex:none;min-width:58px}
   <div id="status"></div>
   <input type="file" id="photoIn" accept="image/*" multiple hidden><input type="file" id="wkIn" accept="image/*" multiple hidden>
   <main id="main"></main>
-</div>
+</div></div>
 
 <aside id="coachPane" aria-label="Coach"></aside>
 <nav class="tabs" aria-label="Sections"><div class="in">
@@ -638,6 +644,7 @@ body.wide .rxbar .rx{flex:none;min-width:58px}
 <script>
 /* ---------- utils ---------- */
 const $=s=>document.querySelector(s);
+const SC=()=>{const el=document.getElementById("scroller");return el&&getComputedStyle(el).overflowY==="auto"?el:document.scrollingElement};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -1722,9 +1729,9 @@ function render(){
   $("#datenav").style.visibility=view==="coach"||view==="trends"?"hidden":"visible";
   if(isWide()){const pane=$("#coachPane");if(!pane.querySelector("#chatLog")){pane.innerHTML=vCoach();bindComposer();bindDrop(pane);renderChat()}else if(!chatBusy&&pane._n!==(chatTurns||[]).length+"/"+lastLoad){renderChat()}pane._n=(chatTurns||[]).length+"/"+lastLoad}
   if(view==="coach"&&!isWide()){ if(!$("#chatLog")){main.innerHTML=vCoach();bindComposer()} if(!chatBusy)renderChat(); return }
-  const y=window.scrollY;
+  const y=SC().scrollTop;
   main.innerHTML=view==="coach"?vToday():view==="food"?vFood():view==="train"?vTrain():view==="trends"?vTrends():vToday();
-  window.scrollTo(0,y);
+  SC().scrollTop=y;
 }
 
 /* ---------- sheets ---------- */
@@ -2402,7 +2409,7 @@ function renderChat(){
 /* Keep the newest message (and its quick reactions) fully above the sticky message box. */
 function clearLastMsg(){const run=()=>{const el=$("#chatLog"),comp=$("#composer");if(!el||!comp)return;const last=el.lastElementChild;if(!last)return;
     const lb=last.getBoundingClientRect().bottom,ct=comp.getBoundingClientRect().top,gap=lb-(ct-12);if(gap<=0)return;
-    const pane=el.closest("#coachPane");if(pane&&isWide())pane.scrollBy(0,gap);else window.scrollBy(0,gap)};
+    const pane=el.closest("#coachPane");if(pane&&isWide())pane.scrollBy(0,gap);else SC().scrollBy(0,gap)};
   requestAnimationFrame(run);setTimeout(run,180);setTimeout(run,450)}
 function actChip(a){if(typeof a==="string")return`<span>✓ ${esc(a)}</span>`;
   const m=a.meal&&col.meals[a.meal];if(!m)return`<span>✓ ${esc(a.text)}</span>`;
@@ -2518,7 +2525,7 @@ document.addEventListener("click",async e=>{
 $("#prevDay").onclick=()=>{date=addDays(date,-1);render()};
 $("#nextDay").onclick=()=>{date=addDays(date,1);render()};
 $("#dateLabel").onclick=()=>{date=todayStr();render()};
-$("#brandHome").onclick=e=>{e.preventDefault();closeSheet?.();date=todayStr();if(location.hash!=="#today")location.hash="#today";else render();window.scrollTo({top:0,behavior:"smooth"})};
+$("#brandHome").onclick=e=>{e.preventDefault();closeSheet?.();date=todayStr();if(location.hash!=="#today")location.hash="#today";else render();SC().scrollTo({top:0,behavior:"smooth"})};
 $("#settingsBtn").onclick=settingsSheet;
 let toastT;function toast(m,ms){document.querySelector(".toast")?.remove();const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;t.onclick=()=>t.remove();document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),ms||2200)}
 const VIEWS=["today","food","train","trends","coach"];
@@ -2526,7 +2533,7 @@ let quickWater=null;{const m=location.hash.match(/^#water=(\d{2,4})$/);if(m){qui
 async function applyQuickWater(){if(!quickWater||!lastLoad)return;const ml=quickWater;quickWater=null;if(ml<50||ml>3000)return;const t=todayStr();waterUndo.push({d:t,ml});
   if(await safe(store.set("water",t,{...(col.water[t]||{}),ml:waterOn(t)+ml})))toast(`+${ml} ml water · ${n0(waterOn(t))} of ${n0(S().waterMl)} ml today`);render()}
 function route(){{const m=location.hash.match(/^#water=(\d{2,4})$/);if(m){quickWater=+m[1];history.replaceState(null,"",location.pathname+location.search+"#today");applyQuickWater()}}
-  const h=location.hash.slice(1);let nv=VIEWS.includes(h)?h:"today";if(nv==="coach"&&isWide()){nv=view==="coach"?"today":view;history.replaceState(null,"",location.pathname+location.search+"#"+nv);setTimeout(()=>$("#chatIn")?.focus(),50)}if(nv!==view){view=nv;document.body.dataset.view=nv;$("#main").innerHTML="";window.scrollTo(0,0)}render()}
+  const h=location.hash.slice(1);let nv=VIEWS.includes(h)?h:"today";if(nv==="coach"&&isWide()){nv=view==="coach"?"today":view;history.replaceState(null,"",location.pathname+location.search+"#"+nv);setTimeout(()=>$("#chatIn")?.focus(),50)}if(nv!==view){view=nv;document.body.dataset.view=nv;$("#main").innerHTML="";SC().scrollTop=0}render()}
 window.addEventListener("hashchange",route);
 let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(date===lastDay)date=t;lastDay=t}if(view==="today"&&!sheetEl)render()},60000);
 
@@ -2542,13 +2549,13 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
       const o=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;document.documentElement.style.setProperty("--kbo",o+"px");
       document.documentElement.style.setProperty("--comph",c.offsetHeight+"px")}
   }
-  document.addEventListener("focusin",e=>{if(isField(e.target)){update();if(e.target.id==="chatIn")setTimeout(()=>{update();window.scrollTo(0,document.documentElement.scrollHeight)},300)}});
+  document.addEventListener("focusin",e=>{if(isField(e.target)){update();if(e.target.id==="chatIn")setTimeout(()=>{update();SC().scrollTop=SC().scrollHeight},300)}});
   document.addEventListener("focusout",()=>setTimeout(update,80));
   vv&&vv.addEventListener("resize",update);vv&&vv.addEventListener("scroll",update);
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-11-29a"; /* bump on every change so phones reload */
+const BUILD="2026-11-29b"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
