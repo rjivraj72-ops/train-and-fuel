@@ -2536,6 +2536,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   const vv=window.visualViewport;
   function update(){
     const open=isField(document.activeElement)&&(!vv||window.innerHeight-vv.height>120||matchMedia("(pointer:coarse)").matches);
+    const was=document.body.classList.contains("kb");if(!open&&!was)return; /* nothing typed, nothing to do: don't touch the layout while scrolling */
     document.body.classList.toggle("kb",!!open);
     const c=document.getElementById("composer");
     if(c){const pin=!!open&&document.activeElement?.id==="chatIn";c.classList.toggle("pin",pin);
@@ -2548,7 +2549,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-11-29a"; /* bump on every change so phones reload */
+const BUILD="2026-11-29c"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
