@@ -162,17 +162,9 @@ async function open(browser, port, files, hash = "#today") {
     await p.evaluate(() => render()); await p.waitForTimeout(200);
     check("Trends: an opened 'More' section stays open after refresh", await p.$('details.more[data-more="cal"][open]') != null);
 
-    // Tab bar can't be dragged: only the content area scrolls (touch screens)
-    await p.evaluate(() => { location.hash = "#trends"; }); await p.waitForTimeout(400);
-    const tb = await p.evaluate(async () => { const r0 = document.querySelector(".tabs").getBoundingClientRect().top; SC().scrollTop = 900; await new Promise(r => setTimeout(r, 150));
-      const r1 = document.querySelector(".tabs").getBoundingClientRect().top; return { inner: SC().id === "scroller", docScroll: document.scrollingElement.scrollTop, moved: Math.abs(r1 - r0), scrolled: SC().scrollTop > 0, hdr: document.querySelector(".top").getBoundingClientRect().top }; });
-    check("Touch screens: only the content scrolls, not the page", tb.inner && tb.docScroll === 0 && tb.scrolled, tb);
-    check("Tab bar stays put while scrolling", tb.moved === 0, tb);
-    check("Header stays pinned at the top while scrolling", Math.abs(tb.hdr) < 2, tb);
-
     // Title link
-    await p.evaluate(() => SC().scrollTop = 600); await p.click("#brandHome", { timeout: 2000 }).catch(() => {}); await p.waitForTimeout(700);
-    check("Tapping the title goes to Today, top of page", await p.evaluate(() => location.hash === "#today" && date === todayStr() && SC().scrollTop < 5));
+    await p.evaluate(() => scrollTo(0, 600)); await p.click("#brandHome", { timeout: 2000 }).catch(() => {}); await p.waitForTimeout(700);
+    check("Tapping the title goes to Today, top of page", await p.evaluate(() => location.hash === "#today" && date === todayStr() && scrollY < 5));
 
     // Weekend swap (Sat Nov 28 <-> Sun Nov 29)
     await p.evaluate(() => { date = "2026-11-28"; location.hash = "#today"; render(); }); await p.waitForTimeout(300);
