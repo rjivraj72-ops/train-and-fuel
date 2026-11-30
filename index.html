@@ -586,6 +586,13 @@ body.wide .rxbar .rx{flex:none;min-width:58px}
 .fxp[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
 /* Phone in landscape: side rail for tabs, full-width content in two columns. */
+/* iPhone Duo inner screen (and other mid-size screens) in portrait: use the full width instead of a phone-width column */
+@media (orientation:portrait) and (min-width:580px) and (max-width:1099px){
+  body:not(.wide) .app{max-width:none;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px))}
+  body:not(.wide) .tabs .in{max-width:none}
+  body:not(.wide) .composer.pin{max-width:none;padding-inline:22px}
+  body:not(.wide) .sheet{max-width:680px}
+}
 /* Phone in landscape, and the iPhone Duo inner screen (and other mid-size screens) in landscape */
 @media (orientation:landscape) and (max-height:520px), (orientation:landscape) and (min-width:760px) and (max-width:1099px) and (max-height:900px){
   body:not(.wide) .tabs{top:0;bottom:0;right:auto;width:calc(76px + env(safe-area-inset-left,0px));padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);border-top:0;border-right:1px solid var(--line)}
@@ -2549,7 +2556,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-11-29c"; /* bump on every change so phones reload */
+const BUILD="2026-11-29d"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});

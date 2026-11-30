@@ -232,6 +232,9 @@ async function open(browser, port, files, hash = "#today") {
       const al = await p2.evaluate(() => { const c = document.querySelector("#composer").getBoundingClientRect(), l = document.querySelector("#chatLog").getBoundingClientRect(); return { pin: document.querySelector("#composer").classList.contains("pin"), dl: Math.round(Math.abs(c.left + 18 - l.left)), w: Math.round(c.width), cl: Math.round(c.left), ll: Math.round(l.left) }; });
       check("Duo landscape: pinned message box lines up with the chat", al.pin && al.dl < 30, al);
       check("No script errors (Duo landscape)", e2.length === 0, e2);
+      await p2.setViewportSize({ width: 678, height: 936 }); await p2.evaluate(() => { document.activeElement?.blur(); location.hash = "#today"; }); await p2.waitForTimeout(600);
+      const pw = await p2.evaluate(() => { const c = document.querySelector("#main .card").getBoundingClientRect(); return { w: Math.round(c.width), vw: innerWidth }; });
+      check("Duo portrait: cards use the full width", pw.w >= pw.vw - 60, pw);
       await ctx.close();
     }
   } catch (e) {
