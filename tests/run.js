@@ -26,6 +26,9 @@ function fixture({ withSleepToday = true, seenWorkoutsHoursAgo = 3 } = {}) {
     health[d] = { sleepMin: 360, bed: "22:00", wake: "04:00" };
   }
   workouts.s1 = { type: "strength", name: "Upper body", minutes: 45, kcal: 250, date: "2026-11-23", time: "06:00", volumeKg: 9000 };
+  // Already-synced Peloton yoga sessions (for the "Peloton rewrote it under a new id" checks)
+  workouts.y1 = { type: "yoga", name: "20 min Yoga (Peloton)", minutes: 20.19, avgHr: 78, date: "2026-11-25", time: "05:22", hk: "Y1", source: "Apple Watch sync" };
+  workouts.y0 = { type: "yoga", name: "17 min Yoga (Peloton)", minutes: 16.5, date: "2026-11-24", time: "06:28", hk: "Y0", source: "Apple Watch sync" };
   files["log/2026-11.json"] = { meals, workouts, water, health };
   files["chat.json"] = { chat: {} };
   // Inbox: one weight, one workouts export (walks to merge, a strength session with a comma duration), one two-source sleep export
@@ -33,7 +36,9 @@ function fixture({ withSleepToday = true, seenWorkoutsHoursAgo = 3 } = {}) {
   files["inbox/workouts-20261125-070100.json"] =
     "W1~Traditional Strength Training~Nov 25, 2026 at 6:04 AM~2,394.248 secs.~182~~103~Strength+~Yes;" +
     "W2~Walking~Nov 24, 2026 at 7:01 AM~788 secs.~95~1,047 m~99~Watch~No;" +
-    "W3~Walking~Nov 24, 2026 at 2:59 PM~865 secs.~72~1,043 m~85~Watch~No";
+    "W3~Walking~Nov 24, 2026 at 2:59 PM~865 secs.~72~1,043 m~85~Watch~No;" +
+    "Y2~Yoga~Nov 25, 2026 at 5:19 AM~1,035 secs.~67~~~Peloton~Yes;" +      // same session rewritten: 3 min earlier, 17 min instead of 20
+    "Y3~Yoga~Nov 24, 2026 at 5:28 AM~990 secs.~71~~~Peloton~Yes";          // same session after a time-zone change: exactly 1 h off
   if (withSleepToday) files["inbox/health-20261125-070200.json"] = JSON.stringify({ date: "Nov 25, 2026 at 7:02 AM", sleep:
     "Core~Nov 24, 2026 at 10:00 PM~Nov 25, 2026 at 12:00 AM;Deep~Nov 25, 2026 at 12:00 AM~Nov 25, 2026 at 1:00 AM;REM~Nov 25, 2026 at 1:00 AM~Nov 25, 2026 at 2:00 AM;" +
     "Awake~Nov 25, 2026 at 2:00 AM~Nov 25, 2026 at 2:10 AM;Asleep~Nov 25, 2026 at 3:00 AM~Nov 25, 2026 at 6:00 AM;Awake~Nov 25, 2026 at 4:00 AM~Nov 25, 2026 at 4:10 AM" });
@@ -101,6 +106,8 @@ async function open(browser, port, files, hash = "#today") {
     const ws = await p.evaluate(() => allWorkouts().filter(w => w.source === "Apple Watch sync").map(w => ({ n: w.name, m: w.minutes, d: w.date, walk: !!w.walkDay, note: w.note })));
     const walks = ws.filter(w => w.walk);
     check("Walks merged into one 'Walks with Drake' entry", walks.length === 1 && /2 walks/.test(walks[0].note || ""), walks);
+    const yog = await p.evaluate(() => allWorkouts().filter(w => w.type === "yoga").map(w => w.date + " " + w.time + " " + w.minutes));
+    check("Peloton rewrites of the same session don't create duplicates", yog.filter(x => x.startsWith("2026-11-25")).length === 1 && yog.filter(x => x.startsWith("2026-11-24")).length === 1, yog);
     const str = ws.find(w => /strength/i.test(w.n));
     check("Strength duration with thousands comma parsed (≈39.9 min)", str && Math.abs(str.m - 39.9) < .2, str);
     const sl = await p.evaluate(() => healthOn("2026-11-25"));

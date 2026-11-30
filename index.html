@@ -828,7 +828,7 @@ async function processInbox(){const imported=[];const seen={};const stamp=k=>{se
         if(d&&ml>=50&&ml<=3000){const cur=col.water[d]||{};const seen=Array.isArray(cur.inbox)?cur.inbox:[];if(!seen.includes(f.name))await store.set("water",d,{...cur,ml:(+cur.ml||0)+ml,inbox:[...seen,f.name].slice(-40)})}
         await gh("contents/inbox/"+f.name,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"Processed "+f.name,sha:raw.sha||f.sha})})}catch{}}
     for(const f of list.filter(x=>x.type==="file"&&/^workouts?-.*\.json$/.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name))){
-      stamp("workouts");try{const raw=await getRaw("inbox/"+f.name);const j=looseJSON(raw.text);const got=importWatchWorkouts(j?.workouts??raw.text);for(const w of got){if(w.id){const id=w.id;delete w.id;await store.set("workouts",id,w)}else await store.add("workouts",w);imported.push(w)}
+      stamp("workouts");try{const raw=await getRaw("inbox/"+f.name);const j=looseJSON(raw.text);const got=importWatchWorkouts(j?.workouts??raw.text);for(const w of got){const mg=w._merged;delete w._merged;if(mg){if(w.id){const id=w.id;delete w.id;await store.set("workouts",id,w)}continue}if(w.id){const id=w.id;delete w.id;await store.set("workouts",id,w)}else await store.add("workouts",w);imported.push(w)}
         await gh("contents/inbox/"+f.name,{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"Processed "+f.name,sha:raw.sha||f.sha})})}catch{}}
     if(imported.length)toast(`✓ Synced: ${imported.map(w=>w.walkDay?`${w.name} (${w.note})`:w.name).join(", ")}`,6000);
     for(const f of list.filter(x=>x.type==="file"&&/^health-.*\.json$/.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name))){
@@ -1351,6 +1351,13 @@ function importWatchWorkouts(txt){const out=[];const have=Object.values(col.work
     const tmin=hm2min(time);const kmx=distKm(dist);const sig=time+"|"+Math.round(minutes*2);
     const twin=w=>w.date===d&&((w.hk&&w.source==="Apple Watch sync"&&w.time&&Math.abs(hm2min(w.time)-hm2min(time))<=2&&Math.abs((+w.minutes||0)-minutes)<=.5)||(w.sigs||[]).includes(sig));
     if(have.concat(out).some(twin)){if(hk)seen.add(hk);continue}
+    /* Peloton (and others) sometimes rewrite a session in Apple Health under a NEW id: start a few minutes off and a slightly different length,
+       or the same session shifted exactly 1 hour after a time-zone change. Treat those as the session we already have. */
+    if(!/walk/i.test(type||"")){const dN=x=>Math.round(parse(x).getTime()/864e5),tAbs=dN(d)*1440+tmin;
+      const rew=w=>!w.walkDay&&w.source==="Apple Watch sync"&&(w.hk||(w.hks||[]).length)&&w.type===tp&&w.time&&w.date&&(()=>{const dt=Math.abs(dN(w.date)*1440+hm2min(w.time)-tAbs),wm=+w.minutes||0;
+        return (dt<=6&&wm>0&&minutes/wm>0.75&&minutes/wm<1.34)||(Math.abs(dt-60)<=3&&Math.abs(wm-minutes)<=0.5)})();
+      const hit=Object.entries(col.workouts||{}).find(([,w])=>rew(w));const hitOut=out.find(w=>rew(w));
+      if(hit||hitOut){const e=hitOut||{...hit[1],id:hit[0]};e.hks=[...new Set([...(e.hks||[]),...(e.hk?[e.hk]:[]),hk].filter(Boolean))];if(!+e.avgHr&&numU(hr))e.avgHr=Math.round(numU(hr));e._merged=true;if(!hitOut)out.push(e);if(hk)seen.add(hk);continue}}
     if(/walk/i.test(type||"")){const isDay=w=>w.date===d&&(w.walkDay||(w.source==="Apple Watch sync"&&/walk/i.test(w.name||"")));
       let e=out.find(isDay);if(!e){const hit=Object.entries(col.workouts||{}).find(([,w])=>isDay(w));if(hit){e={...hit[1],id:hit[0]};if(!e.walkDay){e.walkDay=true;e.n=1;e.hks=e.hk?[e.hk]:[];delete e.hk}out.push(e)}}
       const hrN=numU(hr),kc0=numU(kc);
@@ -2556,7 +2563,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-11-29d"; /* bump on every change so phones reload */
+const BUILD="2026-11-30a"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
