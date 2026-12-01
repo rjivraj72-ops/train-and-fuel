@@ -31,6 +31,7 @@ function fixture({ withSleepToday = true, seenWorkoutsHoursAgo = 3 } = {}) {
   workouts.y0 = { type: "yoga", name: "17 min Yoga (Peloton)", minutes: 16.5, date: "2026-11-24", time: "06:28", hk: "Y0", source: "Apple Watch sync" };
   files["log/2026-11.json"] = { meals, workouts, water, health };
   files["chat.json"] = { chat: {} };
+  files["reports/2026-10.md"] = "<!-- date: 2026-11-24 -->\n# October 2026\n\nTest headline for the month.\n\n- **First tip.** Because numbers.\n- **Second tip.** More numbers.\n";
   // Inbox: one weight, one workouts export (walks to merge, a strength session with a comma duration), one two-source sleep export
   files["inbox/weight-20261125-070000.json"] = JSON.stringify({ date: "Nov 25, 2026 at 7:00 AM", lb: "185.2" });
   files["inbox/workouts-20261125-070100.json"] =
@@ -100,6 +101,11 @@ async function open(browser, port, files, hash = "#today") {
     }
     await p.evaluate(() => { location.hash = "#today"; }); await p.waitForTimeout(300);
 
+    // New monthly report pinned on Today
+    const mr = await p.evaluate(() => { const c = document.querySelector(".mrep"); return c ? { t: c.innerText, li: c.querySelectorAll("li").length } : null; });
+    check("Monthly report: shown on Today within 2 days, with headline and tips", mr && /Test headline/.test(mr.t) && mr.li === 2 && /Open full October report/.test(mr.t), mr);
+    await p.click('[data-act="mrepSeen"]', { timeout: 2000 }).catch(() => {}); await p.waitForTimeout(200);
+    check("Monthly report: 'Got it' removes it from Today", !(await p.$(".mrep")));
     // Inbox processing
     check("Inbox files processed and deleted", gh.deleted.length >= 3, gh.deleted);
     check("Weight from Siri file saved", await p.evaluate(() => weights().some(w => w.date === "2026-11-25" && Math.abs(w.lb - 185.2) < .01)));
