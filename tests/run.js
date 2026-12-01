@@ -103,7 +103,7 @@ async function open(browser, port, files, hash = "#today") {
 
     // New monthly report pinned on Today
     const mr = await p.evaluate(() => { const c = document.querySelector(".mrep"); return c ? { t: c.innerText, li: c.querySelectorAll("li").length } : null; });
-    check("Monthly report: shown on Today within 2 days, with headline and tips", mr && /Test headline/.test(mr.t) && mr.li === 2 && /Open full October report/.test(mr.t), mr);
+    check("Monthly report: shown on Today within 2 days, with headline and tips", mr && /Test headline/.test(mr.t) && mr.li === 2 && /Open report/.test(mr.t), mr);
     await p.click('[data-act="mrepSeen"]', { timeout: 2000 }).catch(() => {}); await p.waitForTimeout(200);
     check("Monthly report: 'Got it' removes it from Today", !(await p.$(".mrep")));
     // Inbox processing
