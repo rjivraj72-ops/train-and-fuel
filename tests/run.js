@@ -250,6 +250,28 @@ async function open(browser, port, files, hash = "#today") {
       check("Duo portrait: cards use the full width", pw.w >= pw.vw - 60, pw);
       await ctx.close();
     }
+
+    /* ===== Scenario D: travelling (phone in Los Angeles time, an hour behind home) ===== */
+    {
+      const ctx = await browser.newContext({ ...devices["iPhone 13"], timezoneId: "America/Los_Angeles" });
+      await ctx.clock.install({ time: new Date(NOW) });
+      await ctx.addInitScript(() => { localStorage.setItem("tf-github", JSON.stringify({ repo: "test/data", token: "test" })); });
+      const p3 = await ctx.newPage(); const e3 = []; p3.on("pageerror", e => e3.push(e.message));
+      const fd = fixture();
+      await p3.route("https://api.github.com/**", r => { const m = new URL(r.request().url()).pathname.match(/contents\/(.*)$/); const key = m ? decodeURIComponent(m[1]).replace(/\/$/, "") : "";
+        if (r.request().method() !== "GET") return r.fulfill({ json: { content: { sha: "n" } } });
+        if (!m) return r.fulfill({ json: { private: true, permissions: { push: true } } });
+        if (key === "inbox") return r.fulfill({ json: [] });
+        const f = fd[key]; if (f == null) return r.fulfill({ status: 404, json: {} });
+        return r.fulfill({ json: { sha: "s", content: Buffer.from(typeof f === "string" ? f : JSON.stringify(f)).toString("base64") } }); });
+      await p3.goto(`http://localhost:${port}/index.html#today`);
+      await p3.waitForFunction(() => typeof lastLoad !== "undefined" && lastLoad > 0, null, { timeout: 15000 }); await p3.waitForTimeout(800);
+      const tz = await p3.evaluate(() => ({ now: nowHM(), day: todayStr(), tz: HOME_TZ, away: awayFromHome(), txt: document.querySelector("#main").innerText }));
+      check("Travel: the app's clock follows the phone's time zone", tz.tz === "America/Los_Angeles" && tz.now === "09:30" && tz.day === "2026-11-25", tz.now + " " + tz.tz);
+      check("Travel: the app still notices you're away from home", tz.away && /Los Angeles time/.test(tz.txt), tz.away);
+      check("No script errors (travelling)", e3.length === 0, e3);
+      await ctx.close();
+    }
   } catch (e) {
     check("Test run finished without crashing", false, e.message);
   } finally {

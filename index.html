@@ -652,8 +652,11 @@ const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const dow=s=>parse(s).getDay();
 const weekStart=s=>addDays(s,-dow(s));
-/* All dates and times are home time (Vancouver), whatever time zone the phone is set to. */
-const HOME_TZ="America/Vancouver";
+/* Dates and times follow the time zone the phone is in (the day ends at midnight and the kitchen closes at 8 PM wherever you are).
+   BASE_TZ is home (Vancouver): only used to notice when you're away. HOME_TZ keeps its old name but now means "the local clock". */
+const BASE_TZ="America/Vancouver";
+const HOME_TZ=(()=>{try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(z){new Intl.DateTimeFormat("en-US",{timeZone:z});return z}}catch{}return BASE_TZ})();
+const tzName=z=>String(z||"").split("/").pop().replace(/_/g," ");
 const homeFmt=new Intl.DateTimeFormat("en-CA",{timeZone:HOME_TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 function homeParts(ms){const o={};for(const p of homeFmt.formatToParts(new Date(ms??Date.now())))o[p.type]=p.value;return{date:`${o.year}-${o.month}-${o.day}`,time:`${o.hour==="24"?"00":o.hour}:${o.minute}`}}
 const todayStr=()=>homeParts().date;
@@ -1077,8 +1080,8 @@ function flexPickerHTML(){const t=todayStr(),ws=weekStart(t),cur=flexDayForWeek(
   <span class="hint">One flex night per week (Sun–Sat): not scored, no kitchen close. It's on the weekend unless you move it here, or tell the Coach "use my flex night tonight". ${picked?`<button type="button" class="linkbtn" data-act="flexPick" data-ws="${ws}" data-d="" style="background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer">Reset to weekend</button>`:"Currently the weekend default."}</span>`}
 function weighToday(){const t=todayStr(),wd=S().weighDays||[];return wd.includes(dow(t))&&!col.weights[t]&&!weights().some(w=>w.date===t)}
 function isTravel(d){return !!(S().travel||{})[d]}
-const DEV_TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch{return HOME_TZ}})();
-function awayFromHome(){try{const now=Date.now();const off=tz=>{const f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(now);return f};return off(DEV_TZ)!==off(HOME_TZ)}catch{return false}}
+const DEV_TZ=HOME_TZ;
+function awayFromHome(){try{const now=Date.now();const off=tz=>{const f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(now);return f};return off(DEV_TZ)!==off(BASE_TZ)}catch{return false}}
 function isFlex(d){return flexDayForWeek(weekStart(d))===d}
 function dayDone(d){const t=todayStr();if(d<t)return true;if(d>t)return false;if(isFlex(d))return false;return hm2min(nowHM())>=hm2min(S().close)}
 function sessionState(d){
@@ -2164,7 +2167,7 @@ function buildContext(){
   const wts=weights().slice(-8).map(w=>`${w.date}: ${w.lb} lb`).join(", ");
   const sc=weekScore(ws);const mon=H().monthly||{};
   const chat=(chatTurns||[]).slice(-8).map(x=>(x.role==="user"?"Them: ":"You: ")+(x.quote?"(replying to \""+x.quote+"\") ":"")+x.content.replace(/\s+/g," ").slice(0,300)+(x.react?" [they reacted "+x.react+"]":"")).join("\n");
-  return`NOW: ${longD(t)}, ${fmtT(now)} Vancouver time (date ${t}, time ${now}). All dates and times in the log and in your tool calls are Vancouver time, even when they travel. If they give a time in another zone (e.g. Seattle or a trip abroad), convert it to Vancouver time before logging.
+  return`NOW: ${longD(t)}, ${fmtT(now)} local time in ${tzName(HOME_TZ)}${HOME_TZ!==BASE_TZ?" (he is away from home in Vancouver)":""} (date ${t}, time ${now}). All dates and times in the log and in your tool calls are the local time where he is at that moment (his phone’s time zone): the day ends at local midnight and the kitchen closes at local time. Never convert to Vancouver time. If he gives a time in another zone than where he is now, convert it to his current local time before logging.
 TARGETS: base ${s.kcal} kcal/day (±200 counts as on target), adjusted by day type: big days (${(()=>{const dd=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));const b=dd.filter(x=>dayFuel(x).tier==="hard").map(x=>DOW[dow(x)]),l=dd.filter(x=>dayFuel(x).tier==="light").map(x=>DOW[dow(x)]);return(b.join(", ")||"none")+`) ${s.fuelScale!==false?`base +150 to +600 kcal, scaled by logged training load (minutes x heart-rate zone weight: Z1 1, Z2 1.5, Z3 2, Z4 3, Z5 4; zones from max ${s.maxHr||170} / resting ${s.restHr||56} bpm, starting at ${hrZones().join("/")} bpm); planned +${s.fuelUp==null?300:+s.fuelUp} until the session is logged`:n0(s.kcal+(s.fuelUp==null?300:+s.fuelUp))+" kcal"}; rest days (${l.join(", ")||"none"}) ${n0(s.kcal-(s.fuelDown==null?0:+s.fuelDown))} kcal`})()}; any day with ${n0(+s.bigBurn||700)}+ kcal of logged workouts becomes a big day. The extra calories go to carbs; protein and fat targets don't change. Meals after a big session should carry the extra. TODAY is a ${dayFuel(t).label.toLowerCase()}: ${n0(dayKcal(t))} kcal, carbs ${carbRangeFor(t).join("-")} g; protein ${s.proteinMin}-${s.proteinMax} g; fat ${s.fatMin}-${s.fatMax} g, on a normal day carbs ${cLo}-${cHi} g; water ${s.waterMl} ml; weight range ${s.weightLo}-${s.weightHi} lb. Kitchen open ${fmtT(s.open)}-${fmtT(s.close)}. No eating after ${fmtT(s.close)}, except on the week's flex night. Weeks run Sunday to Saturday. One flex night per week (not scored, no kitchen close): this week's is ${DOW[dow(flexDayForWeek(weekStart(t)))]} ${flexDayForWeek(weekStart(t))}${flexPicked(weekStart(t))?" (chosen)":" (weekend default; they can move it to any night this week with set_flex_night)"}. A day counts in the weekly score once the kitchen closes.
 ${(s.about||s.profile)?"ABOUT THEM (in their words):\n"+(s.about||s.profile)+"\n":""}${s.coachStyle?"THEIR COACHING STYLE INSTRUCTIONS (follow these): "+s.coachStyle+"\n":""}${notes().length?"LEARNED IN PAST CHATS:\n"+notes().map(n=>"- "+n.text).join("\n")+"\n":""}WEEK-OVER-WEEK FLAGS (this week vs last): ${(()=>{const ws0=weekStart(t);const f=weekFlags(weekStats(ws0),weekStats(addDays(ws0,-7)));return f.length?f.map(x=>x.level.toUpperCase()+": "+x.txt).join(" | "):"none"})()}\nPATTERNS FROM THEIR LOG (last 8 weeks):\n${insights().map(x=>"- "+x.text).join("\n")}\n${coachPatterns().length?"PATTERNS FROM WEEKLY CHECK-INS:\n"+coachPatterns().map(x=>"- "+x.text).join("\n")+"\n":""}
 ${Object.keys(S().travel||{}).length?"TRAVEL DAYS (recent): "+Object.keys(S().travel||{}).filter(x=>x>=addDays(t,-30)).sort().join(", ")+". On travel days, estimate restaurant portions generously (bigger plates, more oil and sauce) and read their numbers in that context.\n":""}TODAY: ${dayDigest(t)}
@@ -2330,7 +2333,7 @@ async function sendPhotos(list,extra,label){
     if(conv&&convFiles+files.length>10)await endConv();
     const c=await startConv(convMode==="voice"?"voice":"text");
     const ids=[],when=[];for(const [k,f] of files.entries()){const pt=await photoTime(f);if(pt)when.push(`photo ${k+1} was taken ${pt.date} at ${pt.time}`);const blob=await shrinkImage(f);const {fileId}=await c.uploadFile(blob);ids.push(fileId);convFiles++}
-    const tinfo=when.length?" Camera timestamps: "+when.join("; ")+". These are already converted to Vancouver time; use them as the date and time eaten.":" No camera timestamp was available; if the time eaten isn't obvious, ask before logging.";
+    const tinfo=when.length?" Camera timestamps: "+when.join("; ")+". These are already in his current local time; use them as the date and time eaten.":" No camera timestamp was available; if the time eaten isn't obvious, ask before logging.";
     c.sendMultimodalMessage({text:(q?`(Replying to ${q.role==="user"?"my":"your"} earlier message: "${q.text}")\n\n`:"")+(extra?"My note with these photos (use it as context: it overrides your guesses about what, how much or when): "+extra+"\n\n":"")+photoAsk(ids.length)+tinfo,fileIds:ids});touchIdle();
   }catch(e){awaiting=false;addTurn("assistant","I couldn't send "+(files.length>1?"those photos":"that photo")+" ("+(e?.message||"upload failed")+"). Try again, or describe it in words.")}
 }
@@ -2577,7 +2580,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-01b"; /* bump on every change so phones reload */
+const BUILD="2026-12-02a"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
