@@ -202,6 +202,21 @@ async function open(browser, port, files, hash = "#today") {
     check("Recovery week: no missed sessions in the weekly score", await p.evaluate(() => { const w = weekScore("2026-11-29"); return w.planned <= 1; }));
     await p.evaluate(async () => { const st = { ...(col.settings.main || {}) }; delete st.recovery; await store.set("settings", "main", st); });
 
+    // Not-counted days (a write-off week)
+    const nc = await p.evaluate(async () => {
+      await store.set("settings", "main", { ...(col.settings.main || {}), notCounted: [{ from: "2026-11-15", to: "2026-11-21", label: "Test trip" }, { from: "2026-11-22", to: "2026-11-24", label: "Test trip" }] });
+      const r = { off: isOff("2026-11-23"), offWeek: offWeek("2026-11-15"), prev: lastCountedWeek("2026-11-15"), sc: weekScore("2026-11-22").counted,
+        month: monthStats("2026-11").days, avg: weekStats("2026-11-22").logged, streakOk: typeof streak().n === "number" };
+      date = "2026-11-23"; location.hash = "#today"; render(); r.pill = /Not counted · Test trip/.test(document.querySelector("#main").innerText);
+      reportWeek = "2026-11-15"; location.hash = "#trends"; render(); await new Promise(z => setTimeout(z, 200)); r.card = /isn't scored or compared/.test(document.querySelector("#main").innerText);
+      reportWeek = null; date = todayStr(); return r; });
+    check("Not counted: days are flagged and shown with a tag", nc.off && nc.pill, nc);
+    check("Not counted: left out of the weekly score and averages", nc.sc === 0 && nc.avg === 0, nc);
+    check("Not counted: comparisons skip back to the last counted week", nc.offWeek && nc.prev === "2026-11-08", nc);
+    check("Not counted: Trends shows the week as not counted", nc.card, nc);
+    check("Not counted: month averages leave them out", nc.month <= 25 - 10, nc.month);
+    await p.evaluate(async () => { const st = { ...(col.settings.main || {}) }; delete st.notCounted; await store.set("settings", "main", st); render(); });
+
     // Pure functions
     check("Liquids detected for ml (750 ml bottle)", await p.evaluate(() => liquidInfo({ quantity: "750 ml", product_name: "Olive oil" }).liq));
     const lab = await p.evaluate(() => parseLabel("Nutrition Facts\nServing size 2 tbsp (30 g)\nCalories 140\nTotal Fat 14g\nTotal Carbohydrate 1g\nProtein 0g"));
