@@ -39,7 +39,8 @@ function fixture({ withSleepToday = true, seenWorkoutsHoursAgo = 3 } = {}) {
     "W2~Walking~Nov 24, 2026 at 7:01 AM~788 secs.~95~1,047 m~99~Watch~No;" +
     "W3~Walking~Nov 24, 2026 at 2:59 PM~865 secs.~72~1,043 m~85~Watch~No;" +
     "Y2~Yoga~Nov 25, 2026 at 5:19 AM~1,035 secs.~67~~~Peloton~Yes;" +      // same session rewritten: 3 min earlier, 17 min instead of 20
-    "Y3~Yoga~Nov 24, 2026 at 5:28 AM~990 secs.~71~~~Peloton~Yes";          // same session after a time-zone change: exactly 1 h off
+    "Y3~Yoga~Nov 24, 2026 at 5:28 AM~990 secs.~71~~~Peloton~Yes;" +        // same session after a time-zone change: exactly 1 h off
+    "S1~Swimming~Nov 23, 2026 at 12:00 PM~1,200 secs.~150~1,000 m~128~Watch~Yes";
   if (withSleepToday) files["inbox/health-20261125-070200.json"] = JSON.stringify({ date: "Nov 25, 2026 at 7:02 AM", sleep:
     "Core~Nov 24, 2026 at 10:00 PM~Nov 25, 2026 at 12:00 AM;Deep~Nov 25, 2026 at 12:00 AM~Nov 25, 2026 at 1:00 AM;REM~Nov 25, 2026 at 1:00 AM~Nov 25, 2026 at 2:00 AM;" +
     "Awake~Nov 25, 2026 at 2:00 AM~Nov 25, 2026 at 2:10 AM;Asleep~Nov 25, 2026 at 3:00 AM~Nov 25, 2026 at 6:00 AM;Awake~Nov 25, 2026 at 4:00 AM~Nov 25, 2026 at 4:10 AM" });
@@ -216,6 +217,23 @@ async function open(browser, port, files, hash = "#today") {
     check("Not counted: Trends shows the week as not counted", nc.card, nc);
     check("Not counted: month averages leave them out", nc.month <= 25 - 10, nc.month);
     await p.evaluate(async () => { const st = { ...(col.settings.main || {}) }; delete st.notCounted; await store.set("settings", "main", st); render(); });
+
+    // Swimming and alternatives
+    const sw = await p.evaluate(() => { const w = allWorkouts().find(x => /swim/i.test(x.name)); return w ? { type: w.type, line: wItem(w) } : null; });
+    check("Swim from the Watch: counts as cardio, shown in metres with pace per 100 m", sw && sw.type === "cardio" && /1,000 m · 2:00\/100 m/.test(sw.line), sw);
+    const alt = await p.evaluate(async () => {
+      const d = "2026-11-24";                                   // a Tuesday: Zone 2 in the default plan? find the first easy cardio day this week instead
+      const ws = weekStart(todayStr()); let easy = null, hard = null;
+      for (let i = 0; i < 7; i++) { const x = addDays(ws, 7 + i), k = altKind(S().plan[planIdx(x)]); if (k === "easy" && !easy) easy = x; if (k === "hard" && !hard) hard = x; }
+      const r = { easy, hard, fuel0: easy && dayFuel(easy).tier };
+      date = easy; location.hash = "#today"; render(); await new Promise(z => setTimeout(z, 300)); r.dbg = [date, altHTML(easy).length, document.querySelector("#main h2")?.innerText]; r.opts = document.querySelectorAll('[data-act="sessionPick"]').length;
+      await store.set("settings", "main", { ...(col.settings.main || {}), sessionPick: { [easy]: "swim" } });
+      r.title = sessionState(easy).p.title; r.fuel1 = dayFuel(easy).tier; r.hardTitle = hard && planOn(hard).title;
+      const st = { ...(col.settings.main || {}) }; delete st.sessionPick; await store.set("settings", "main", st); date = todayStr(); render();
+      r.back = sessionState(easy).p.title; return r; });
+    check("Alternatives: cardio days offer run, ride, swim and row", alt.easy && alt.opts >= 4, alt);
+    check("Alternatives: picking swim renames the session and keeps the fuel target", /· Swim$/.test(alt.title) && alt.fuel0 === alt.fuel1, alt);
+    check("Alternatives: only that day changes, and it can be undone", alt.hardTitle && !/Swim/.test(alt.hardTitle) && !/Swim/.test(alt.back), alt);
 
     // Pure functions
     check("Liquids detected for ml (750 ml bottle)", await p.evaluate(() => liquidInfo({ quantity: "750 ml", product_name: "Olive oil" }).liq));
