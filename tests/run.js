@@ -220,7 +220,11 @@ async function open(browser, port, files, hash = "#today") {
 
     // Swimming and alternatives
     const sw = await p.evaluate(() => { const w = allWorkouts().find(x => /swim/i.test(x.name)); return w ? { type: w.type, line: wItem(w) } : null; });
-    check("Swim from the Watch: counts as cardio, shown in metres with pace per 100 m", sw && sw.type === "cardio" && /1,000 m · 2:00\/100 m/.test(sw.line), sw);
+    check("Swim from the Watch: saved as Swimming, shown in metres with pace per 100 m", sw && sw.type === "swim" && /1,000 m · 2:00\/100 m/.test(sw.line), sw);
+    const ed = await p.evaluate(async () => { const w = allWorkouts().find(x => x.type === "swim"); workoutSheet({ ...w }); await new Promise(z => setTimeout(z, 150));
+      const r = { opt: !!document.querySelector('#wType option[value="swim"]'), lab: document.querySelector("#wKmL").innerText, val: document.querySelector("#wKm").value,
+        done: sessionState(w.date).st }; closeSheet(); return r; });
+    check("Swimming is in the workout type list, with distance in metres", ed.opt && /m$/.test(ed.lab) && ed.val === "1000", ed);
     const alt = await p.evaluate(async () => {
       const d = "2026-11-24";                                   // a Tuesday: Zone 2 in the default plan? find the first easy cardio day this week instead
       const ws = weekStart(todayStr()); let easy = null, hard = null;

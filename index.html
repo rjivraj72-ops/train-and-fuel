@@ -682,8 +682,8 @@ const DEFAULT_PLAN=[
  {title:"Rest",detail:"Recover and reset",kind:"rest"}];
 const DEFAULT_PROMPTS=["Summarize today","Summarize yesterday","How am I doing today?","Plan a dinner that closes my protein gap","What should I eat before tomorrow's session?","Give me my weekly check-in","How did October compare with this week?"];
 const DEFAULTS={weighDays:[1,5],kcal:2400,proteinMin:130,proteinMax:160,fatMin:55,fatMax:90,waterMl:3000,weightLo:182,weightHi:185,open:"07:00",close:"20:00",flexDow:6,profile:"",plan:DEFAULT_PLAN,coachStyle:"",quickPrompts:DEFAULT_PROMPTS};
-const TYPES={strength:"Strength",run:"Run",cardio:"Cardio",cross:"Cross training",yoga:"Yoga / mobility",other:"Other"};
-const typeColor=t=>t==="strength"?"var(--t-str)":(t==="run"||t==="cardio")?"var(--t-run)":t==="cross"?"var(--t-cross)":"var(--t-mob)";
+const TYPES={strength:"Strength",run:"Run",swim:"Swimming",cardio:"Cardio",cross:"Cross training",yoga:"Yoga / mobility",other:"Other"};
+const typeColor=t=>t==="strength"?"var(--t-str)":(t==="run"||t==="cardio"||t==="swim")?"var(--t-run)":t==="cross"?"var(--t-cross)":"var(--t-mob)";
 
 /* ---------- state + store ---------- */
 const COLS=["meals","workouts","weights","water","saved","settings","history","chat","patterns","health"];
@@ -1016,7 +1016,7 @@ function defaultFuel(p){if(!p)return"normal";if(p.kind==="rest")return"light";if
 /* Training load = minutes x intensity. Intensity comes from the Apple Watch heart-rate zone of the session's
    average HR (Z1 1, Z2 1.5, Z3 2, Z4 3, Z5 4); without HR, a typical value per type.
    Walks with Drake are not training, so they add no load (their calories still count toward the 700 kcal trigger). */
-const LOAD_NOHR={run:2,strength:2,cardio:2,cross:2.5,yoga:.5,other:1.5};
+const LOAD_NOHR={run:2,strength:2,cardio:2,swim:2,cross:2.5,yoga:.5,other:1.5};
 /* Zones match Apple Watch (heart rate reserve): zone 2 starts at resting + 60% of (max - resting), then 70/80/90%. */
 function hrZones(){const s=S(),mx=+s.maxHr||170,rs=+s.restHr||56,R=mx-rs;return[.6,.7,.8,.9].map(f=>Math.round(rs+f*R))}
 function hrZone(hr){const z=hrZones();return hr<z[0]?1:hr<z[1]?2:hr<z[2]?3:hr<z[3]?4:5}
@@ -1358,7 +1358,7 @@ function mItem(m){return`<button class="item" data-act="editMeal" data-id="${esc
    Each piece: Identifier~Workout Type~Start Date~Duration~Active Calories~Total Distance~Average Heart Rate~Source Name~Is Indoor
    Strength is skipped on purpose: Peloton screenshots carry the volume. Anything already logged within 30 min is skipped. */
 const WATCH_SKIP=/strength|weight|core training/i,WATCH_IGNORE=/mind and body|mindful|breath/i;
-function wType(t){t=String(t||"").toLowerCase();if(/run/.test(t))return"run";if(/yoga|pilates|flexib|mind|cooldown|stretch|mobility|recover|preparation/.test(t))return"yoga";if(/cross|hiit|functional|kickbox|boxing/.test(t))return"cross";if(/cycl|bike|ride|row|ellip|stair|swim|hik|walk|cardio|skat|ski/.test(t))return"cardio";return"other"}
+function wType(t){t=String(t||"").toLowerCase();if(/swim/.test(t))return"swim";if(/run/.test(t))return"run";if(/yoga|pilates|flexib|mind|cooldown|stretch|mobility|recover|preparation/.test(t))return"yoga";if(/cross|hiit|functional|kickbox|boxing/.test(t))return"cross";if(/cycl|bike|ride|row|ellip|stair|swim|hik|walk|cardio|skat|ski/.test(t))return"cardio";return"other"}
 function numU(v){const m=normSp(v).replace(/,/g,"").match(/-?\d+(\.\d+)?/);return m?+m[0]:null}
 function durMin(v){v=normSp(v).replace(/(\d),(\d{3})/g,"$1$2");if(!v)return null;const c=v.match(/^(\d+):(\d\d)(?::(\d\d))?$/);if(c)return c[3]!=null?(+c[1]*60+ +c[2]+ +c[3]/60):(+c[1]+ +c[2]/60);
   let m=0,hit=false;for(const [,n,u] of v.matchAll(/(\d+(?:\.\d+)?)\s*(h|hr|hour|m|min|minute|s|sec|second)/gi)){hit=true;const x=+n;if(/^h/i.test(u))m+=x*60;else if(/^m/i.test(u))m+=x;else m+=x/60}
@@ -1416,7 +1416,7 @@ function cmpLine(w){const c=compareWorkout(w);if(!c)return"";const it=c.items.fi
   const good=it.better==="higher"?it.change>0:it.better==="lower"?it.change<0:null;
   const txt=it.metric==="pace"?`${Math.abs(it.change)} s/km ${it.change<0?"faster":"slower"}`:it.metric==="volume"?`${it.change>=0?"+":"−"}${n0(Math.abs(it.change))} lb volume${it.pct!=null?` (${it.pct>=0?"+":""}${it.pct}%)`:""}`:`${it.change>=0?"+":"−"}${n1(Math.abs(it.change))} ${it.unit}`;
   return`<div class="cmp ${good===true?"up":good===false?"down":""}">${good===true?"▲":good===false?"▼":"•"} ${esc(txt)} vs ${esc(short(c.vs.date))}</div>`}
-const isSwim=w=>/swim/i.test(w?.name||"");
+const isSwim=w=>w?.type==="swim"||/swim/i.test(w?.name||"");
 const swimPace=w=>{const m=+w.minutes,km=+w.distanceKm;if(!m||!km)return"";const sec=m*60/(km*10);return`${Math.floor(sec/60)}:${pad(Math.round(sec%60))}/100 m`};
 function wItem(w){const bits=[isSwim(w)?"Swim":TYPES[w.type]||w.type];if(+w.minutes)bits.push(n0(w.minutes)+" min");if(+w.distanceKm)bits.push(isSwim(w)?n0(w.distanceKm*1000)+" m"+(swimPace(w)?" · "+swimPace(w):""):n1(w.distanceKm)+" km");if(+w.volumeKg)bits.push(n0(w.volumeKg)+" lb volume");if(+w.avgHr)bits.push("♥ "+n0(w.avgHr)+" bpm");
   return`<button class="item" data-act="editWorkout" data-id="${esc(w.id)}"><span class="t" style="border-left:3px solid ${typeColor(w.type)};padding-left:6px">${short(w.date)}<br>${fmtT(w.time)}</span><span class="n">${esc(w.name)}<div class="m">${esc(bits.join(" · "))}${w.note?" · "+esc(w.note):""}</div>${w.needsVol&&!+w.volumeKg?`<div class="cmp down">＋ Tap to add volume (lb)</div>`:""}${cmpLine(w)}</span><span class="k">${+w.kcal?n0(w.kcal)+"<small>kcal</small>":""}</span></button>`}
@@ -2059,7 +2059,7 @@ function workoutSheet(w){
     <div class="f q"><label for="wMin">Minutes</label><input id="wMin" inputmode="decimal" value="${esc(w.minutes)}"></div>
     <div class="f q"><label for="wKcal">Active kcal</label><input id="wKcal" inputmode="decimal" value="${esc(w.kcal)}"></div>
     <div class="f q"><label for="wVol">Volume lb</label><input id="wVol" inputmode="decimal" value="${esc(w.volumeKg)}"></div>
-    <div class="f q"><label for="wKm">Distance km</label><input id="wKm" inputmode="decimal" value="${esc(w.distanceKm)}"></div>
+    <div class="f q"><label for="wKm" id="wKmL">${w.type==="swim"?"Distance m":"Distance km"}</label><input id="wKm" inputmode="decimal" value="${w.type==="swim"&&+w.distanceKm?Math.round(w.distanceKm*1000):esc(w.distanceKm)}"></div>
     <div class="f q"><label for="wHr">Avg HR bpm</label><input id="wHr" inputmode="numeric" value="${esc(w.avgHr??"")}"></div>
     <div class="f h"><label for="wDate">Date</label><input id="wDate" type="date" value="${esc(w.date)}"></div>
     <div class="f h"><label for="wTime">Time</label><input id="wTime" type="time" value="${esc(w.time)}"></div>
@@ -2068,8 +2068,10 @@ function workoutSheet(w){
   </form>`,async el=>{
     el.querySelector("[data-x]").onclick=closeSheet;
     if(!isNew)twoStep(el.querySelector("#wDel"),async()=>{closeSheet();await safe(store.del("workouts",w.id),"Workout deleted")});
+    {const ts=el.querySelector("#wType"),km=el.querySelector("#wKm"),lb=el.querySelector("#wKmL");let wasSwim=ts.value==="swim";
+     ts.onchange=()=>{const sw=ts.value==="swim";if(sw!==wasSwim){const v=num(km.value);if(v)km.value=sw?Math.round(v*1000):Math.round(v)/1000;lb.textContent=sw?"Distance m":"Distance km";wasSwim=sw}}}
     el.querySelector("#wForm").onsubmit=async e=>{e.preventDefault();
-      const data={type:fv("wType"),name:fv("wName").trim(),minutes:num(fv("wMin")),kcal:num(fv("wKcal")),volumeKg:num(fv("wVol")),distanceKm:num(fv("wKm")),avgHr:num(fv("wHr")),date:fv("wDate")||date,time:fv("wTime")||nowHM(),note:fv("wNote").trim()};
+      const data={type:fv("wType"),name:fv("wName").trim(),minutes:num(fv("wMin")),kcal:num(fv("wKcal")),volumeKg:num(fv("wVol")),distanceKm:fv("wType")==="swim"&&num(fv("wKm"))?num(fv("wKm"))/1000:num(fv("wKm")),avgHr:num(fv("wHr")),date:fv("wDate")||date,time:fv("wTime")||nowHM(),note:fv("wNote").trim()};
       if(!data.name)return;closeSheet();await safe(isNew?store.add("workouts",{...data,created:Date.now()}):store.set("workouts",w.id,{...col.workouts[w.id],...data}),isNew?"Logged "+data.name:"Saved")};
   });
 }
@@ -2603,7 +2605,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-07a"; /* bump on every change so phones reload */
+const BUILD="2026-12-08a"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
