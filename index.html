@@ -1724,9 +1724,9 @@ function vTrends(){
     <p class="hint" style="margin-top:4px">Tap a point to see the exact weigh-in.</p></section>
   ${sleepTrendCard()}
   ${(()=>{const ld=weeks.map(w=>{let a=0;for(let i=0;i<7;i++)a+=dayLoad(addDays(w,i));return Math.round(a)});if(!ld.some(v=>v))return"";
-    const full=ld.slice(0,-1).filter(v=>v),avg=full.length?full.reduce((a,b)=>a+b,0)/full.length:0;
+    const full=ld.slice(0,-1).filter((v,i)=>v&&!offWeek(weeks[i])),avg=full.length?full.reduce((a,b)=>a+b,0)/full.length:0;
     return`<section class="card"><div class="eyebrow">Training</div><h2>Weekly training load</h2><p class="sub">Minutes × heart-rate zone (Z1 ×1 up to Z5 ×4), all sessions except walks.${weeks.some(w=>blockInfo(w)?.light)?" Paler bars are lighter weeks: they should dip.":""}${avg?` Average of full weeks: ${n0(avg)}.`:""}</p>
-    ${chartBars({tips:weeks.map((w,i)=>`${i===weeks.length-1?"This week (so far)":"Week of "+short(w)}: load ${n0(ld[i])}${avg?` (your average ${n0(avg)})`:""}${blockInfo(w)?.light?" · lighter week":""}`),labels:weeks.map(short),dates:weeks,values:ld.map(v=>v||null),colors:weeks.map(w=>blockInfo(w)?.light?"var(--cool)":"var(--accent)"),hatchLast:true})}</section>`})()}
+    ${chartBars({tips:weeks.map((w,i)=>`${i===weeks.length-1?"This week (so far)":"Week of "+short(w)}: load ${n0(ld[i])}${avg?` (your average ${n0(avg)})`:""}${offWeek(w)?" · not counted, left out of the average":blockInfo(w)?.light?" · lighter week":""}`),labels:weeks.map(short),dates:weeks,values:ld.map(v=>v||null),colors:weeks.map(w=>offWeek(w)?"var(--line)":blockInfo(w)?.light?"var(--cool)":"var(--accent)"),hatchLast:true})}</section>`})()}
   <div class="more-h">More</div>
   ${moreSec("cal","Calories & protein",`Day by day, last ${ND} days`,`  <section class="card"><div class="eyebrow">Last ${ND} days</div><h2>Calories vs ${n0(s.kcal)} target</h2><p class="sub">${avgK?`Average ${n0(avgK)} kcal over ${logged.length} finished days. Today (faded) is still in progress.`:"No food logged recently."}</p>
     ${chartBars({unit:" kcal",labels:days.map(dayLab),values:kc,target:s.kcal,colors:kcCol,fmt:v=>(v/1000).toFixed(1)+(ND>7?"":"k"),hatchLast:true,everyLabel:true})}
@@ -2608,7 +2608,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-10a"; /* bump on every change so phones reload */
+const BUILD="2026-12-10b"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
