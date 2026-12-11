@@ -219,6 +219,8 @@ async function open(browser, port, files, hash = "#today") {
     await p.evaluate(async () => { const st = { ...(col.settings.main || {}) }; delete st.notCounted; await store.set("settings", "main", st); render(); });
 
     // Swimming and alternatives
+    const zn = await p.evaluate(() => ({ swim: wIntensity({ type: "swim", avgHr: 118 }), run: wIntensity({ type: "run", avgHr: 118 }), z: hrZones("swim")[0], zr: hrZones()[0] }));
+    check("Swim heart-rate zones sit 10 bpm lower than running", zn.swim === 1.5 && zn.run === 1 && zn.zr - zn.z === 10, zn);
     const sw = await p.evaluate(() => { const w = allWorkouts().find(x => /swim/i.test(x.name)); return w ? { type: w.type, line: wItem(w) } : null; });
     check("Swim from the Watch: saved as Swimming, shown in metres with pace per 100 m", sw && sw.type === "swim" && /1,000 m · 2:00\/100 m/.test(sw.line), sw);
     const ed = await p.evaluate(async () => { const w = allWorkouts().find(x => x.type === "swim"); workoutSheet({ ...w }); await new Promise(z => setTimeout(z, 150));
