@@ -1235,22 +1235,26 @@ function macroStatus(val,lo,hi,d,kind){
   return val<lo*frac*0.8?["Pacing low","bad"]:["On pace","good"];
 }
 function chartBars({labels,values,target,h=150,color="var(--accent)",colors,fmt=n0,hatchLast,everyLabel,dates,tips,unit=""}){
-  if(dates)h+=16;
-  const W=340,top=14,bot=dates?38:22,left=34,iw=W-left-4,ih=h-top-bot;
+  const two=!dates&&labels&&labels.some(l=>String(l).includes("|"));if(dates||two)h+=16;
+  const W=340,top=14,bot=dates||two?38:22,left=34,iw=W-left-4,ih=h-top-bot;
   const vals=values.map(v=>v==null?0:v);const mx=Math.max(target||0,...vals)||1;
   const step=Math.pow(10,Math.floor(Math.log10(mx)));const nice=Math.ceil(mx/step*1.1)*step;
   const y=v=>top+ih-(v/nice)*ih;const bw=iw/values.length;
+  /* Value labels must fit their column (mono font: ~0.6em per character), so they never run into each other. */
+  const vch=Math.max(1,...values.filter(v=>v!=null).map(v=>String(fmt(v)).length)),vfs=Math.max(8,Math.min(13,bw*.8/(.6*vch)));
   let g="";for(const f of[0,.5,1]){const v=nice*f;g+=`<line class="grid" x1="${left}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}"/><text x="${left-6}" y="${y(v)+3}" text-anchor="end">${v>=1000?(v/1000).toFixed(v%1000?1:0)+"k":Math.round(v)}</text>`}
   let b="";values.forEach((v,i)=>{const x=left+i*bw+bw*.18,w=bw*.64;const c=colors?colors[i]:color;
     if(v==null){b+=`<text x="${x+w/2}" y="${y(0)-4}" text-anchor="middle">–</text>`}
-    else{const hh=Math.max(1,ih*(v/nice));b+=`<rect data-col="${i}" x="${x}" y="${y(0)-hh}" width="${w}" height="${hh}" rx="3" fill="${c}" ${hatchLast&&i===values.length-1?'fill-opacity=".45"':""}/><text x="${x+w/2}" y="${y(0)-hh-4}" text-anchor="middle" class="halo" style="fill:var(--fg);font-weight:600">${fmt(v)}</text>`}
+    else{const hh=Math.max(1,ih*(v/nice));b+=`<rect data-col="${i}" x="${x}" y="${y(0)-hh}" width="${w}" height="${hh}" rx="3" fill="${c}" ${hatchLast&&i===values.length-1?'fill-opacity=".45"':""}/><text x="${x+w/2}" y="${y(0)-hh-4}" text-anchor="middle" class="halo" style="fill:var(--fg);font-weight:600;font-size:${vfs.toFixed(1)}px">${fmt(v)}</text>`}
     if(dates){const d=parse(dates[i]),pm=i?parse(dates[i-1]).getMonth():-1,cx=x+w/2,cur=hatchLast&&i===values.length-1;
       b+=`<text x="${cx}" y="${h-22}" text-anchor="middle" style="font-size:14px;font-weight:700;fill:${cur?"var(--accent)":"var(--fg)"}">${d.getDate()}</text>`;
       if(d.getMonth()!==pm)b+=`<text x="${cx}" y="${h-7}" text-anchor="middle" style="font-size:12px">${MON[d.getMonth()]}</text>`;return}
+    if(two){const [l1,l2]=String(labels[i]).split("|"),cur=hatchLast&&i===values.length-1,cx=x+w/2,lfs=Math.min(13,bw*.92/(.6*Math.max(1,(l2||"").length)));
+      b+=`<text x="${cx}" y="${h-22}" text-anchor="middle" style="font-size:${lfs.toFixed(1)}px;font-weight:700;fill:${cur?"var(--accent)":"var(--fg)"}">${esc(l2||"")}</text><text x="${cx}" y="${h-7}" text-anchor="middle" style="font-size:${Math.min(12,lfs).toFixed(1)}px;fill:${cur?"var(--accent)":"var(--muted)"}">${esc(l1)}</text>`;return}
     const every=everyLabel?1:Math.ceil(values.length/7);if(i%every===0||(!everyLabel&&i===values.length-1&&(values.length-1)%every>=every/2))b+=`<text x="${x+w/2}" y="${h-6}" text-anchor="middle">${esc(labels[i])}</text>`});
   if(target){b+=`<line x1="${left}" x2="${W-4}" y1="${y(target)}" y2="${y(target)}" stroke="var(--fg)" stroke-dasharray="4 4" stroke-width="1.2" opacity=".6"/>`}
   /* Tap targets: the whole column, so a thin bar is still easy to hit. */
-  values.forEach((v,i)=>{const when=dates?(hatchLast&&i===values.length-1?"This week (so far)":"Week of "+short(dates[i])):labels[i];
+  values.forEach((v,i)=>{const lab=String(labels?.[i]??"").replace("|"," ");const when=dates?(hatchLast&&i===values.length-1?"This week (so far)":"Week of "+short(dates[i])):lab;
     const tip=tips&&tips[i]!=null?tips[i]:v==null?`${when}: nothing logged`:`${when}: ${fmt(v)}${unit}${target?` · target ${fmt(target)}${unit}`:""}`;
     b+=`<rect class="hit" data-col="${i}" data-tip="${esc(tip)}" x="${left+i*bw}" y="${top}" width="${bw}" height="${ih+bot-4}" fill="transparent"/>`});
   return`<svg class="chart ia" viewBox="0 0 ${W} ${h}" role="img">${g}${b}</svg>`;
@@ -1680,7 +1684,7 @@ function sleepTrendCard(){const t=todayStr();const days=[];for(let i=13;i>=0;i--
   days.forEach((d,i)=>{const h=hs[i],x=left+i*bw+bw*.16,w=bw*.68,cx=x+w/2,tg=sleepTarget(d);
     if(h?.sleepMin){const st=h.stages||{};const known=(st.deep||0)+(st.rem||0)+(st.core||0);const parts=known?[["var(--s-deep)",st.deep],["var(--s-core)",st.core+Math.max(0,h.sleepMin-known)],["var(--s-rem)",st.rem]]:[["var(--s-core)",h.sleepMin]];
       let yy=y(0);for(const [c,m] of parts){if(!m)continue;const hh=m/mx*ih;yy-=hh;g+=`<rect data-col="${i}" x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" fill="${c}"/>`}
-      const ok=h.sleepMin>=tg;g+=`<text x="${cx}" y="${yy-4}" text-anchor="middle" class="halo" style="font-size:12px;font-weight:700;fill:${ok?"var(--good)":"var(--fg)"}">${(h.sleepMin/60).toFixed(1).replace(/\.0$/,"")}</text>`}
+      const ok=h.sleepMin>=tg;g+=`<text x="${cx}" y="${yy-4}" text-anchor="middle" class="halo" style="font-size:${Math.min(12,bw*.8/1.8).toFixed(1)}px;font-weight:700;fill:${ok?"var(--good)":"var(--fg)"}">${(h.sleepMin/60).toFixed(1).replace(/\.0$/,"")}</text>`}
     g+=`<line ${h?.sleepMin?"":'opacity=".35" '}x1="${x-1}" x2="${x+w+1}" y1="${y(tg)}" y2="${y(tg)}" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="3 2" opacity=".7"/>`;
     {const st=h?.stages||{};const tip=h?.sleepMin?`${longD(d)}: ${fmtHM(h.sleepMin)} asleep (goal ${fmtHM(tg)})${h.bed?` · ${fmtT(h.bed)} to ${fmtT(h.wake)}`:""}${st.deep?` · deep ${fmtHM(st.deep)}, REM ${fmtHM(st.rem||0)}`:""}`:`${longD(d)}: no sleep synced`;
       g+=`<rect class="hit" data-col="${i}" data-tip="${esc(tip)}" x="${left+i*bw}" y="${top}" width="${bw}" height="${ih+bot-4}" fill="transparent"/>`}
@@ -1707,9 +1711,10 @@ function vTrends(){
   const scoreCol=scores.map(v=>v==null?"var(--line)":v>=80?"var(--good)":v>=60?"var(--warn)":"var(--bad)");
   const vols=weeks.map(weekVolume);
   const ND=matchMedia("(min-width:700px)").matches?14:7;
-  const days=[];for(let i=ND-1;i>=0;i--)days.push(addDays(t,-i));
+  /* Last ND counted days: not-counted days (e.g. a travel week) are skipped, not shown as empty gaps. */
+  const days=[];for(let i=0;days.length<ND&&i<60;i++){const d=addDays(t,-i);if(!isOff(d))days.unshift(d)}
   const kc=days.map(d=>{const x=totals(d);return x.n&&!isOff(d)?x.kcal:null});
-  const dayLab=d=>d===t?"Today":DOW[dow(d)].slice(0,ND>7?1:3)+(ND>7?parse(d).getDate():"");
+  const dayLab=d=>ND>7?DOW[dow(d)].slice(0,1)+"|"+parse(d).getDate():d===t?"Today":DOW[dow(d)].slice(0,3);
   const kcCol=days.map((d,i)=>kc[i]==null?"var(--line)":isFlex(d)?"var(--cool)":Math.abs(kc[i]-dayKcal(d))<=200?"var(--good)":kc[i]>dayKcal(d)?"var(--warn)":"var(--t-mob)");
   const logged=kc.slice(0,-1).filter(v=>v!=null);const avgK=logged.length?logged.reduce((a,b)=>a+b,0)/logged.length:null;
   const pr=days.map(d=>{const x=totals(d);return x.n&&!isOff(d)?x.protein:null});
@@ -2608,7 +2613,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-10b"; /* bump on every change so phones reload */
+const BUILD="2026-12-12a"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
