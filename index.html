@@ -1681,10 +1681,11 @@ function sleepTrendCard(){const t=todayStr();const days=[];for(let i=13;i>=0;i--
   if(!n)return`<section class="card"><div class="eyebrow">Recovery</div><h2>Sleep</h2><p class="sub">No sleep synced yet. Your Sleep Sync shortcut fills this in each morning.</p></section>`;
   const W=340,H=170,top=16,bot=34,left=30,iw=W-left-4,ih=H-top-bot,mx=Math.max(9*60,...hs.map(h=>h?.sleepMin||0))+30;const y=m=>top+ih-m/mx*ih,bw=iw/14;
   let g="";for(const hh of[0,4,6,8]){const m=hh*60;if(m>mx)continue;g+=`<line class="grid" x1="${left}" x2="${W-4}" y1="${y(m)}" y2="${y(m)}"/><text x="${left-5}" y="${y(m)+4}" text-anchor="end">${hh}h</text>`}
+  let lbl="";/* value labels go on top of the goal line, so they stay readable */
   days.forEach((d,i)=>{const h=hs[i],x=left+i*bw+bw*.16,w=bw*.68,cx=x+w/2,tg=sleepTarget(d);
     if(h?.sleepMin){const st=h.stages||{};const known=(st.deep||0)+(st.rem||0)+(st.core||0);const parts=known?[["var(--s-deep)",st.deep],["var(--s-core)",st.core+Math.max(0,h.sleepMin-known)],["var(--s-rem)",st.rem]]:[["var(--s-core)",h.sleepMin]];
       let yy=y(0);for(const [c,m] of parts){if(!m)continue;const hh=m/mx*ih;yy-=hh;g+=`<rect data-col="${i}" x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" fill="${c}"/>`}
-      const ok=h.sleepMin>=tg;g+=`<text x="${cx}" y="${yy-4}" text-anchor="middle" class="halo" style="font-size:${Math.min(12,bw*.8/1.8).toFixed(1)}px;font-weight:700;fill:${ok?"var(--good)":"var(--fg)"}">${(h.sleepMin/60).toFixed(1).replace(/\.0$/,"")}</text>`}
+      const ok=h.sleepMin>=tg;lbl+=`<text x="${cx}" y="${yy-4}" text-anchor="middle" class="halo" style="font-size:${Math.min(12,bw*.8/1.8).toFixed(1)}px;font-weight:700;fill:${ok?"var(--good)":"var(--fg)"}">${(h.sleepMin/60).toFixed(1).replace(/\.0$/,"")}</text>`}
     g+=`<line ${h?.sleepMin?"":'opacity=".35" '}x1="${x-1}" x2="${x+w+1}" y1="${y(tg)}" y2="${y(tg)}" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="3 2" opacity=".7"/>`;
     {const st=h?.stages||{};const tip=h?.sleepMin?`${longD(d)}: ${fmtHM(h.sleepMin)} asleep (goal ${fmtHM(tg)})${h.bed?` · ${fmtT(h.bed)} to ${fmtT(h.wake)}`:""}${st.deep?` · deep ${fmtHM(st.deep)}, REM ${fmtHM(st.rem||0)}`:""}`:`${longD(d)}: no sleep synced`;
       g+=`<rect class="hit" data-col="${i}" data-tip="${esc(tip)}" x="${left+i*bw}" y="${top}" width="${bw}" height="${ih+bot-4}" fill="transparent"/>`}
@@ -1696,7 +1697,7 @@ function sleepTrendCard(){const t=todayStr();const days=[];for(let i=13;i>=0;i--
   const bf=m=>fmtT(pad(Math.floor(m/60)%24)+":"+pad(m%60));
   return`<section class="card"><div class="eyebrow">Recovery</div><h2>Sleep, last 14 nights</h2>
   <p class="sub">${avg!=null?`Last 7: average <b>${fmtHM(Math.round(avg))}</b>, ${met} of ${last7.length} nights at target${beds.length>1?`, asleep between ${bf(Math.min(...beds))} and ${bf(Math.max(...beds))}`:""}.`:""} Dashed line is the goal: ${goalT(sleepTarget("2026-11-16"))} most nights, ${goalT(sleepTarget("2026-11-15"))} into Sunday.</p>
-  <svg class="chart ia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sleep per night, last 14 nights">${g}</svg>${sleepLegend().replace(/<span><i style="background:var\(--s-awake\)"><\/i>Awake<\/span>/,"")}</section>`}
+  <svg class="chart ia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sleep per night, last 14 nights">${g}${lbl}</svg>${sleepLegend().replace(/<span><i style="background:var\(--s-awake\)"><\/i>Awake<\/span>/,"")}</section>`}
 const MORE_OPEN=new Set();
 document.addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.more){if(d.open)MORE_OPEN.add(d.dataset.more);else MORE_OPEN.delete(d.dataset.more)}},true);
 function moreSec(id,title,sub,html){if(!html||!String(html).trim())return"";return`<details class="more" data-more="${id}" ${MORE_OPEN.has(id)?"open":""}><summary><span><b>${esc(title)}</b><small>${esc(sub)}</small></span><i aria-hidden="true">›</i></summary><div class="more-b">${html}</div></details>`}
@@ -2613,7 +2614,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-12a"; /* bump on every change so phones reload */
+const BUILD="2026-12-12b"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
