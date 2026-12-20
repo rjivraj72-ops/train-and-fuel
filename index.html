@@ -1851,11 +1851,16 @@ const isWide=()=>WIDE_MQ.matches&&!TOUCH_MQ.matches&&!!cfg;
 /* Layout mode from the window size. The keyboard shrinks the visible height, which used to flip a portrait Duo into the
    landscape layout, so while a text field has focus and the width hasn't changed, keep the current layout. (Turning the
    phone changes the width, so that still switches.) Screen size isn't used: some foldables report the other display. */
-let _lmW=0;
-function layoutMode(){const W=innerWidth,H=innerHeight,ae=document.activeElement;
+let _lmW=0;const _fullH={};
+/* Which way the phone is held decides portrait vs landscape. The keyboard only ever shrinks the height, so on touch screens
+   the height used is the tallest seen at this width (and the system's orientation when it reports one). */
+function layoutMode(){const W=innerWidth,ae=document.activeElement,touch=TOUCH_MQ.matches;
   const typing=ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.isContentEditable);
+  if(touch){if(!typing||!_fullH[W])_fullH[W]=Math.max(_fullH[W]||0,innerHeight)}
+  const H=touch?Math.max(_fullH[W]||0,innerHeight):innerHeight;
   if(typing&&W===_lmW&&_lmW)return;_lmW=W;
-  const touch=TOUCH_MQ.matches;const land=W>H&&(H<=520||(W>=760&&W<=(touch?1500:1099)&&H<=(touch?1000:900))),pwide=H>=W&&W>=580&&W<=1099;
+  const o=touch&&screen.orientation&&screen.orientation.type||"";const wider=o?o.startsWith("landscape"):W>H;
+  const land=wider&&W>H&&(H<=520||(W>=760&&W<=(touch?1500:1099)&&H<=(touch?1000:900))),pwide=!land&&W>=580&&W<=1099&&H>=W;
   document.body.classList.toggle("land",land);document.body.classList.toggle("pwide",pwide)}
 addEventListener("resize",()=>layoutMode());addEventListener("orientationchange",()=>setTimeout(layoutMode,150));
 document.addEventListener("focusout",()=>setTimeout(layoutMode,400));
@@ -2779,7 +2784,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("pointerup",e=>{if(st&&e.pointerId===st.id)end()});document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id)end()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-20e"; /* bump on every change so phones reload */
+const BUILD="2026-12-20f"; /* bump on every change so phones reload */
 /* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
    switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
    The plain address is also refetched past the cache, so the next launch opens the new version directly. */

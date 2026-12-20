@@ -316,6 +316,11 @@ async function open(browser, port, files, hash = "#today") {
       await p2.waitForTimeout(500);
       const kb = await p2.evaluate(() => { const c = document.querySelector("#composer").getBoundingClientRect(); return { land: document.body.classList.contains("land"), left: Math.round(c.left), right: Math.round(c.right), vw: innerWidth }; });
       check("Duo portrait with keyboard: layout stays portrait, message box fits the screen", !kb.land && kb.left >= 0 && kb.right <= kb.vw + 1, kb);
+      // Closed Duo (narrower), keyboard opening before the tap registers: still portrait, box on screen
+      await p2.evaluate(() => document.activeElement?.blur()); await p2.setViewportSize({ width: 466, height: 900 }); await p2.waitForTimeout(500);
+      await p2.setViewportSize({ width: 466, height: 330 }); await p2.waitForTimeout(200); await p2.focus("#chatIn"); await p2.waitForTimeout(500);
+      const kb2 = await p2.evaluate(() => { const c = document.querySelector("#composer").getBoundingClientRect(); return { land: document.body.classList.contains("land"), left: Math.round(c.left), right: Math.round(c.right), vw: innerWidth }; });
+      check("Closed Duo, keyboard opens first: stays portrait, message box fits", !kb2.land && kb2.left >= 0 && kb2.right <= kb2.vw + 1 && kb2.left < 30, kb2);
       // A newer version appears while you're typing: a tap-to-refresh bar shows instead of reloading under you
       await p2.route(/index\.html\?check=/, r => r.fulfill({ contentType: "text/html", body: 'const BUILD="2099-01-01a"' }));
       const ub = await p2.evaluate(async () => { lastBuildCheck = 0; document.querySelector("#chatIn").focus(); await checkBuild(); const b = document.getElementById("updBar"); return { bar: !!b, txt: b?.textContent || "", url: location.search }; });
