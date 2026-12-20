@@ -312,6 +312,10 @@ async function open(browser, port, files, hash = "#today") {
       await p2.waitForTimeout(500);
       const kb = await p2.evaluate(() => { const c = document.querySelector("#composer").getBoundingClientRect(); return { land: document.body.classList.contains("land"), left: Math.round(c.left), right: Math.round(c.right), vw: innerWidth }; });
       check("Duo portrait with keyboard: layout stays portrait, message box fits the screen", !kb.land && kb.left >= 0 && kb.right <= kb.vw + 1, kb);
+      // A newer version appears while you're typing: a tap-to-refresh bar shows instead of reloading under you
+      await p2.route(/index\.html\?check=/, r => r.fulfill({ contentType: "text/html", body: 'const BUILD="2099-01-01a"' }));
+      const ub = await p2.evaluate(async () => { lastBuildCheck = 0; document.querySelector("#chatIn").focus(); await checkBuild(); const b = document.getElementById("updBar"); return { bar: !!b, txt: b?.textContent || "", url: location.search }; });
+      check("Update while typing: shows a tap-to-refresh bar, doesn't reload", ub.bar && /Update ready/.test(ub.txt) && !/v=/.test(ub.url), ub);
       check("No script errors (Duo portrait)", e2.length === 0, e2);
       await ctx.close();
     }

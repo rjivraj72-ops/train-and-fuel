@@ -503,7 +503,8 @@ body.wide #coachPane .chatset-body{width:340px}
 .chat .mwrap.a{align-items:stretch}
 .chat .msg.a.think{padding:8px 2px}
 /* challenge + records */
-.chal .head{align-items:center}
+.chal .head{align-items:center}.chal h2{font-size:21px}.chal .linkbtn{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;font-weight:800}
+.chal-days{flex-wrap:nowrap!important;gap:6px!important}.chal-days .cd{flex:1 1 0!important;min-width:0;padding:6px 4px!important}.chal-days .vv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chal-days .ic{font-size:18px!important;line-height:1.2!important}
 .chal-n{font-family:var(--f-display);font-weight:800;font-size:30px;color:var(--accent)}
 .chal-days{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .chal-days .cd{flex:1 1 90px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
@@ -513,7 +514,7 @@ body.wide #coachPane .chatset-body{width:340px}
 .chal-days .done{border-color:var(--good);background:var(--good-soft)}.chal-days .done .ic{color:var(--good)}
 .chal-days .miss .ic{color:var(--bad)}
 .chal-days .now{border-color:var(--accent);background:var(--accent-soft)}.chal-days .now .ic{color:var(--accent)}
-.recs{border:2px solid var(--good)}
+.recs{border:2px solid var(--good);padding-block:14px}.recs-r{display:flex;align-items:center;gap:12px}.recs-r>div{flex:1;min-width:0}.recs-r .btn{flex:none}
 .recs .rec{display:flex;gap:10px;align-items:flex-start;font-size:17px;font-weight:600;margin-top:8px}
 .recs .ri{font-size:22px;line-height:1}
 
@@ -582,6 +583,16 @@ body.wide .rxbar .rx{flex:none;min-width:58px}
 .rxq{display:flex;gap:6px;margin:6px 0 2px 4px}.rxq button{border:1px solid var(--line);background:var(--surface);border-radius:999px;font-size:20px;line-height:1;padding:7px 10px;min-width:44px;min-height:40px;cursor:pointer}.rxq button:active{transform:scale(.92);background:var(--accent-soft)}
 .vlist{display:flex;flex-direction:column;gap:8px}.vrow{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface-2)}.vrow.on{border-color:var(--accent);background:var(--accent-soft)}.vplay{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:800;cursor:pointer}.vpick{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--fg);font:inherit;cursor:pointer;padding:2px 0;display:flex;flex-direction:column;gap:2px}.vpick b{font-size:17px}.vpick span{font-size:14px;color:var(--muted)}.vchk{color:var(--accent);font-weight:800;font-size:20px}
 .fxp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;padding:9px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:700;font-size:15px;border:1.5px solid var(--line);cursor:pointer;line-height:1.1}
+.kline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 12px}.kline:has(> .pill)+.head{}
+.ktrav{margin-left:auto;background:var(--surface-2,transparent);border:1.5px solid var(--line);color:var(--fg);border-radius:999px;min-width:44px;height:36px;padding:0 12px;font-size:15px;font-weight:700;cursor:pointer}
+.uchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.uchip{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font-size:15px;font-weight:700;cursor:pointer;max-width:100%}.uchip small{font-size:12px;font-weight:600;color:var(--muted)}
+.uchips.sm{display:grid;grid-template-columns:1fr 1fr;margin:6px 0 2px}.uchips.sm .uchip{min-width:0;padding:8px 10px}.uchips.sm .uchip span{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linkrow{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0 12px;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer}
+.moreadd{display:grid;gap:10px}.moreadd .ma{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}.moreadd .ma b{font-size:18px}.moreadd .ma small{font-size:14px;color:var(--muted)}
+.pcheck{border:2px solid var(--accent)}.pcheck .pc-h{font-size:18px;line-height:1.4;margin:6px 0 0}
+.updbar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}.updbar b{font-weight:800}
+.balline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 0 6px}
+.mixc{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.mix-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.mixo{border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:9px 14px;font-size:15px;font-weight:700;cursor:pointer}.mixo.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .nap-line{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:2px 0 4px}.nap-line i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .fxp i{font-style:normal;font-size:12px;font-weight:700;opacity:.8}
 .fxp[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -702,6 +713,10 @@ const mealsOn=d=>Object.entries(col.meals).map(([id,m])=>({id,...m})).filter(m=>
 const workoutsOn=d=>Object.entries(col.workouts).map(([id,w])=>({id,...w})).filter(w=>w.date===d).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
 const allWorkouts=()=>Object.entries(col.workouts).map(([id,w])=>({id,...w})).sort((a,b)=>(b.date+(b.time||"")).localeCompare(a.date+(a.time||"")));
 const weights=()=>Object.values(col.weights).filter(w=>w.date&&w.lb).sort((a,b)=>a.date.localeCompare(b.date));
+/* Usuals, the ones you tend to log around this time of day first (from the last 60 days), then your saved order. */
+function usualsByTime(){const sv=savedList();const n=hm2min(nowHM()),t=todayStr(),sc={};
+  for(const m of Object.values(col.meals||{})){if(!m.date||m.date<addDays(t,-60))continue;const k=normName(m.name);const tm=hm2min(m.time||"12:00");if(Math.abs(tm-n)<=150)sc[k]=(sc[k]||0)+1}
+  return sv.map((u,i)=>({...u,_s:(sc[normName(u.name)]||0)*10-i})).sort((a,b)=>b._s-a._s)}
 const savedList=()=>Object.entries(col.saved).map(([id,m])=>({id,...m})).sort((a,b)=>(a.order??99)-(b.order??99));
 function totals(d){const t={kcal:0,protein:0,carbs:0,fat:0,n:0};for(const m of mealsOn(d)){t.kcal+=+m.kcal||0;t.protein+=+m.protein||0;t.carbs+=+m.carbs||0;t.fat+=+m.fat||0;t.n++}return t}
 const isWalk=w=>!!(w.walkDay||(w.source==="Apple Watch sync"&&/walk/i.test(w.name||"")));const isTrain=w=>!isWalk(w);/* Walks with Drake: calories count, training stats don't */
@@ -941,6 +956,19 @@ function sleepInDay(d){const w=dow(d);if(w!==0&&w!==6)return null;const sat=w===
   const pk=(S().sleepInPick||{})[sun];if(pk===sat||pk===sun)return pk;return (healthOn(sat)?.sleepMin||0)>=420?sat:sun}
 /* Sleep for the day = last night + any naps that day. Naps pay back some of a short night, so they count toward the goal. */
 const slTot=h=>(h?.sleepMin||0)+(h?.napMin||0);
+/* Sleep balance over the last 7 days: each day's sleep (night + naps) minus that day's goal, added up. A day over the goal
+   counts at most +1 h, so one long lie-in can't hide a run of short nights. Days with no sleep synced are skipped. */
+function sleepBalance(d){d=d||todayStr();let bal=0,n=0;const wakes=[],gaps=[];
+  for(let i=0;i<7;i++){const x=addDays(d,-i),h=healthOn(x);if(!h?.sleepMin)continue;const diff=slTot(h)-sleepTarget(x);bal+=Math.min(60,diff);n++;
+    if(h.wake&&h.bed){const m=t=>{const[hh,mm]=t.split(":").map(Number);return hh*60+mm};const w=m(h.wake),b=m(h.bed);wakes.push(w);gaps.push(Math.max(0,((w-b+1440)%1440)-h.sleepMin))}}
+  if(n<3)return null;const med=a=>{const z=[...a].sort((x,y)=>x-y);return z[Math.floor(z.length/2)]};
+  /* Bedtime to aim for tonight: your usual wake time minus tomorrow's goal minus the time you're usually awake in bed.
+     Only when the wake time is steady (an alarm), otherwise there's nothing to count back from. */
+  let bedBy=null,wake=null;if(wakes.length>=4){wake=med(wakes);const steady=wakes.filter(w=>Math.abs(w-wake)<=20).length>=Math.ceil(wakes.length*.6);
+    const nx=addDays(d,1);if(steady&&sleepInDay(nx)!==nx){const tg=sleepTarget(nx),gap=Math.min(45,med(gaps));bedBy=((wake-tg-gap)%1440+1440)%1440}}
+  return{bal:Math.round(bal),n,wake,bedBy}}
+const minHM=m=>pad(Math.floor(m/60)%24)+":"+pad(Math.round(m%60));
+function balTxt(b){const a=Math.abs(b.bal);return a<20?"about even":`${fmtHM(a)} ${b.bal<0?"behind":"ahead"}`}
 function sleepTarget(d){const s=S();return Math.round(60*(sleepInDay(d)===d?(+s.sleepTargetSun||7.5):(+s.sleepTarget||6)))}
 function sleepInPickHTML(){const t=todayStr(),w=dow(t);const sat=w===6?t:w===0?addDays(t,-1):addDays(t,6-w),sun=addDays(sat,1);const pk=(S().sleepInPick||{})[sun]||"",cur=sleepInDay(sat);
   return`<div class="f"><label for="sSlpIn">Sleep-in this weekend (${short(sat)}–${short(sun)})</label><select id="sSlpIn" data-sun="${sun}"><option value="" ${!pk?"selected":""}>Automatic (now ${cur===sat?"Saturday":"Sunday"})</option><option value="${sat}" ${pk===sat?"selected":""}>Saturday</option><option value="${sun}" ${pk===sun?"selected":""}>Sunday</option></select><span class="hint">Automatic: Saturday if you sleep 7h+ that night, otherwise Sunday. The other day goes back to your normal goal.</span></div>`}
@@ -1052,7 +1080,8 @@ function readinessHTML(d){const r=readiness(d);const c=r.call==="push"?"good":r.
 /* Weekend swap: Saturday's and Sunday's sessions trade places for one weekend (keyed by the Saturday). Fuel follows the session. */
 function swapSat(d){const w=dow(d);return w===6?d:w===0?addDays(d,-1):null}
 function isSwapped(d){const sat=swapSat(d);return !!(sat&&(S().weekendSwap||{})[sat])}
-function planIdx(d){const i=(dow(d)+6)%7;return isSwapped(d)?(i===5?6:5):i}
+/* Any two days traded (settings.main.daySwaps {date: other date}, set by the Coach): this day takes the other day's session. */
+function planIdx(d){const o=(S().daySwaps||{})[d];if(o)return(dow(o)+6)%7;const i=(dow(d)+6)%7;return isSwapped(d)?(i===5?6:5):i}
 function swapHTML(d){const sat=swapSat(d);if(!sat)return"";const s=S(),sun=addDays(sat,1),a=s.plan[planIdx(sat)],b=s.plan[planIdx(sun)];if(a.kind==="rest"&&b.kind==="rest")return"";
   const other=dow(d)===6?sun:sat,on=isSwapped(d),oth=s.plan[planIdx(other)],me=s.plan[planIdx(d)];
   const lbl=me.kind!=="rest"&&oth.kind==="rest"?`Move ${me.title} to ${DOW[dow(other)]}`:me.kind==="rest"&&oth.kind!=="rest"?`Do ${oth.title} today instead`:`Swap with ${DOW[dow(other)]}`;
@@ -1066,11 +1095,36 @@ const ALTS={
   easy:[["run","Run","30–40 min at a conversational pace"],["ride","Ride","40–50 min easy on the bike (Zone 2)"],["swim","Swim","25–35 min easy, steady laps (e.g. 10 × 100 m with 20 s rest). "+SWIM_NOTE],["row","Row / elliptical","30–40 min steady, able to talk"]],
   hard:[["run","Run intervals","6 × 2 min hard, 2 min easy, plus warm-up and cool-down"],["ride","Ride intervals","Peloton HIIT or Tabata ride, 20–30 min"],["swim","Swim intervals","200 m easy, then 8 × 50 m hard with 30 s rest, 200 m easy. "+SWIM_NOTE],["row","Row intervals","6 × 500 m hard with 1:30 easy between"]],
   cross:[["circuit","Sled circuit","~30 min: bike, goblet squats, sled"],["run","Run","30–40 min easy, conversational"],["swim","Swim","20–30 min mixing strokes and kick sets. "+SWIM_NOTE],["ride","Ride + bodyweight","20 min ride, then 3 rounds of squats, lunges and planks"]]};
+/* Weekly cardio mix: choose the week's split once (e.g. 2 swims + 1 run) and it's spread over the cardio days.
+   The hard day (intervals) keeps the run when there is one; a cross day keeps the circuit when the mix has one; swims go next,
+   on the easier days. Past days and days already done are left alone. The choice is stored per week in weekMix. */
+const MIXES=[["s2r1","2 swims + 1 run",{swim:2,run:1}],["s1r2","1 swim + 2 runs",{swim:1,run:2}],["rsc","Run, swim + cross",{run:1,swim:1,cross:1}],["plan","As planned",null]];
+function cardioDays(ws){return[0,1,2,3,4,5,6].map(i=>addDays(ws,i)).filter(d=>altKind(S().plan[planIdx(d)])&&!inRecovery(d)&&!isOff(d))}
+function mixPicks(ws,counts){const days=cardioDays(ws),out={};if(!counts)return out;const c={...counts};const kind=d=>altKind(S().plan[planIdx(d)]);
+  const take=(d,k)=>{out[d]=k;c[k]--};
+  for(const d of days.filter(d=>kind(d)==="hard"))take(d,c.run>0?"run":c.swim>0?"swim":"run");
+  for(const d of days.filter(d=>kind(d)==="cross"&&!out[d]))if(c.cross>0)take(d,"circuit");
+  const rest=days.filter(d=>!out[d]).sort((a,b)=>(kind(a)==="easy")-(kind(b)==="easy"));
+  for(const d of rest){if(c.swim>0)take(d,"swim");else if(c.run>0)take(d,"run");else if(c.cross>0)take(d,kind(d)==="cross"?"circuit":"run");else out[d]=""}
+  return out}
+async function applyMix(ws,k){const m=MIXES.find(x=>x[0]===k);if(!m)throw new Error("unknown mix");const t=todayStr();
+  const sp={...(S().sessionPick||{})};const picks=mixPicks(ws,m[2]);
+  for(const d of cardioDays(ws)){if(d<t||sessionState(d).st==="done")continue;if(m[2]&&picks[d])sp[d]=picks[d];else delete sp[d]}
+  await store.set("settings","main",{...(col.settings.main||{}),sessionPick:sp,weekMix:{...(S().weekMix||{}),[ws]:{key:k,label:m[1],counts:m[2]}}});return m}
+function mixOf(ws){return(S().weekMix||{})[ws]||null}
+function mixCounts(ws){const ds=cardioDays(ws),c={run:0,swim:0,cross:0,other:0};for(const d of ds){const p=planOn(d);const k=p.pick||"";if(/swim/.test(k))c.swim++;else if(k==="run")c.run++;else if(k==="circuit")c.cross++;else c.other++}return c}
+function mixChooser(ws,compact){const cur=mixOf(ws)?.key;const t=todayStr();if(addDays(ws,6)<t)return"";
+  return`<div class="mixc${compact?" sm":""}"><div class="eyebrow">Cardio mix this week</div><div class="mix-b">${MIXES.map(([k,l])=>`<button type="button" class="mixo ${cur===k?"on":""}" data-act="setMix" data-ws="${ws}" data-k="${k}">${esc(l)}${cur===k?" ✓":""}</button>`).join("")}</div>
+    ${cur&&cur!=="plan"?`<div class="small muted" style="margin-top:6px">${cardioDays(ws).map(d=>`${DOW[dow(d)]}: ${esc((planOn(d).title.split(" · ")[1])||planOn(d).title)}`).join(" · ")}</div>`:""}</div>`}
 function sessionPickFor(d){const k=(S().sessionPick||{})[d];if(!k)return null;const p0=S().plan[planIdx(d)];const a=altKind(p0);return a?(ALTS[a].find(x=>x[0]===k)||null):null}
 function altHTML(d){const p0=S().plan[planIdx(d)];const a=altKind(p0);if(!a||inRecovery(d)||isOff(d))return"";const pick=(S().sessionPick||{})[d];
   return`<details class="alts" data-more="alts"><summary>${pick?"Change activity":"Other ways to do it"}</summary><div class="alt-l">${ALTS[a].map(([k,n,rx])=>`<button type="button" class="alt ${pick===k?"on":""}" data-act="sessionPick" data-d="${d}" data-k="${pick===k?"":k}"><b>${esc(n)}${pick===k?" ✓":""}</b><span>${esc(rx)}</span></button>`).join("")}</div>${pick?`<button type="button" class="linkbtn" data-act="sessionPick" data-d="${d}" data-k="" style="margin-top:8px;font-size:16px">Back to the plan (${esc(p0.title)})</button>`:""}</details>`}
 function planOn(d){const pk=sessionPickFor(d);if(pk&&!inRecovery(d)){const p0=S().plan[planIdx(d)];return{...p0,title:`${p0.title} · ${pk[1]}`,detail:pk[2],pick:pk[0]}}
   if(inRecovery(d)){const r=S().recovery;return{title:"Recovery day",detail:r.detail||"Walk, easy cardio, bands or bodyweight. Nothing heavy.",kind:"rest"}}return S().plan[planIdx(d)]}
+function weekMixLine(){const ws=weekStart(todayStr()),m=mixOf(ws);const ds=cardioDays(ws);if(!ds.length)return"";
+  return`CARDIO THIS WEEK: ${m&&m.key!=="plan"?`he chose "${m.label}" for the week`:"no weekly mix chosen (as planned)"}; cardio days ${ds.map(d=>`${DOW[dow(d)]} ${planOn(d).title}${sessionState(d).st==="done"?" (done)":""}`).join("; ")}. Grade the week against this mix, not against runs only. He can change it on the Train tab.\n`}
+function mixPromptCard(d){const ws=weekStart(d);if(![0,1].includes(dow(d))||mixOf(ws)||cardioDays(ws).length<2)return"";
+  return`<section class="card">${mixChooser(ws,true).replace('<div class="mixc sm">','<div>')}<p class="small muted" style="margin-top:8px">Pick once and the week's cardio days are set. You can still change any single day.</p></section>`}
 function recoveryLine(){const r=S().recovery,t=todayStr();if(!r||!r.to||r.to<t)return"";return`RECOVERY WEEK ${r.from} to ${r.to}${r.note?": "+r.note:""}. No planned sessions these days: never call a day missed or push training; anything he logs (walks, light cardio, bands, bodyweight) is a bonus. Keep the focus on protein, water, sleep and the kitchen close.\n`}
 function dayFuel(d){const s=S(),i=planIdx(d),p=planOn(d);let tier=inRecovery(d)?"light":(s.fuelDays||[])[i]||defaultFuel(p),auto=false;const load=dayLoad(d);
   if(tier!=="hard"&&(load>=120||burnOn(d)>=(+s.bigBurn||700))){tier="hard";auto=true}
@@ -1157,6 +1211,7 @@ function overnightCard(d){
     ${(()=>{const h=healthOn(d);if(!h?.sleepMin)return"";const tg=sleepTarget(d),tot=slTot(h),ok=tot>=tg;
       return`<div class="slp"><div class="slp-h"><div><div class="l">Sleep${h.napMin?" with nap":""}</div><div class="v">${hmF(tot)}</div></div><span class="pill ${ok?"good":"warn"}">${ok?"Target met":shortHM(tg-tot)+" short"} · ${goalT(tg)} goal</span></div>
       ${h.napMin?`<div class="nap-line"><span><i style="background:var(--s-core)"></i>Night <b>${shortHM(h.sleepMin)}</b></span><span><i style="background:var(--s-nap)"></i>Nap <b>${shortHM(h.napMin)}</b>${(h.naps||[]).length?` · ${h.naps.map(n=>`${fmtT(n.bed)} to ${fmtT(n.wake)}`).join(", ")}`:""}</span></div>`:""}
+      ${(()=>{const b=sleepBalance(d);return b?`<div class="balline"><span class="pill ${b.bal<=-120?"bad":b.bal<-20?"warn":"good"}">7-day balance · ${balTxt(b)}</span>${b.bedBy!=null&&d===todayStr()?`<span class="small muted">Up around ${fmtT(minHM(b.wake))}: lights out by <b>${fmtT(minHM(b.bedBy))}</b> for tomorrow's ${goalT(sleepTarget(addDays(d,1)))}</span>`:""}</div>`:""})()}
       <div class="small muted">${h.bed?`Night ${fmtT(h.bed)} to ${fmtT(h.wake)}`:""}${h.stages?.deep?` · deep ${shortHM(h.stages.deep)} · REM ${shortHM(h.stages.rem)} · core ${shortHM(h.stages.core)}`:""}</div>
       ${sleepBar(h)}${h.tl?.length?sleepLegend():""}</div>`})()}
     ${ln.last||ln.first?`<div class="on-line">${ln.last?"Last meal "+fmtT(ln.last):""}${ln.last&&ln.first?" · ":""}${ln.first?"First meal "+fmtT(ln.first):""}</div>`:""}
@@ -1190,11 +1245,11 @@ function records(){
   if(curP>=4&&curP===bestP&&recent(bestPEnd))fresh.push({key:"pro:"+curP,icon:"💪",text:`${curP} days in a row at ${s.proteinMin} g+ protein, a new best`});
   out.fresh=fresh;return out}
 function recordsCard(){let rc;try{rc=records()}catch{return""}let seen={};try{seen=JSON.parse(localStorage.getItem("tf-rec-seen")||"{}")}catch{}
-  const f=rc.fresh.filter(x=>!seen[x.key]);if(!f.length)return"";
-  return`<section class="card recs"><div class="eyebrow">🏆 New record${f.length>1?"s":""}</div>${f.map(x=>`<div class="rec"><span class="ri">${x.icon}</span><span>${x.text}</span></div>`).join("")}<button type="button" class="btn sm ghost" data-act="recSeen" data-k="${esc(f.map(x=>x.key).join("|"))}" style="margin-top:8px">Nice 🙌</button></section>`}
+  const y=addDays(todayStr(),-1);const f=rc.fresh.filter(x=>{const k=String(x.key).split(":")[1]||"";return!seen[x.key]&&!(/^\d{4}-\d\d-\d\d$/.test(k)&&k<y)});if(!f.length)return"";
+  return`<section class="card recs"><div class="recs-r"><div><div class="eyebrow">🏆 New record${f.length>1?"s":""}</div>${f.map(x=>`<div class="rec"><span class="ri">${x.icon}</span><span>${x.text}</span></div>`).join("")}</div><button type="button" class="btn sm ghost" data-act="recSeen" data-k="${esc(f.map(x=>x.key).join("|"))}">Nice 🙌</button></div></section>`}
 function recordsLine(){let rc;try{rc=records()}catch{return""}const s=S();
-  return`${(()=>{const r=(S().notCounted||[]).filter(x=>x.to>=addDays(todayStr(),-35));return r.length?r.map(x=>`NOT COUNTED ${x.from} to ${x.to}${x.label?" ("+x.label+")":""}: these days stay in the log but are left out of scores, week-over-week comparisons, averages and patterns (weight and sleep still count). Don't grade, compare or bring up food from them unless he asks; compare with the last counted week instead.\n`).join(""):""})()}${recoveryLine()}TRAINING BLOCK: ${(()=>{const b=blockInfo(todayStr());return b?`${b.label}. ${b.light?"This is the lighter week: same sessions, about a third less volume (shorter classes or fewer sets, easier intervals, no maxing). If they ask about pushing harder, remind them once that easing off this week is the plan, and that next week starts a new build.":"Build week: progress gradually (a little more weight, reps or interval time than last week); week "+(b.len)+" is the lighter week."}`:"not set up"})()}
-SLEEP (Apple Watch): ${(()=>{const t=todayStr();const L=[0,1,2,3,4,5,6].map(i=>addDays(t,-i)).map(d=>[d,healthOn(d)]).filter(([,h])=>h?.sleepMin);if(!L.length)return"no data yet";const a=L.reduce((x,[,h])=>x+slTot(h),0)/L.length;return`last 7 days avg ${fmtHM(Math.round(a))} including naps, ${L.filter(([d,h])=>slTot(h)>=sleepTarget(d)).length} of ${L.length} at goal (goal ${fmtHM(sleepTarget(t))} tonight; 6h most nights, 7.5h on the weekend sleep-in: Saturday if Saturday night was 7h+, otherwise Sunday; this weekend it is ${(()=>{const w=dow(t);const sat=w===6?t:w===0?addDays(t,-1):addDays(t,6-w);return DOW[dow(sleepInDay(sat))]})()}). Mention sleep only when it bears on training, recovery or food, or when asked.`})()}
+  return`${(()=>{const r=(S().notCounted||[]).filter(x=>x.to>=addDays(todayStr(),-35));return r.length?r.map(x=>`NOT COUNTED ${x.from} to ${x.to}${x.label?" ("+x.label+")":""}: these days stay in the log but are left out of scores, week-over-week comparisons, averages and patterns (weight and sleep still count). Don't grade, compare or bring up food from them unless he asks; compare with the last counted week instead.\n`).join(""):""})()}${recoveryLine()}${weekMixLine()}TRAINING BLOCK: ${(()=>{const b=blockInfo(todayStr());return b?`${b.label}. ${b.light?"This is the lighter week: same sessions, about a third less volume (shorter classes or fewer sets, easier intervals, no maxing). If they ask about pushing harder, remind them once that easing off this week is the plan, and that next week starts a new build.":"Build week: progress gradually (a little more weight, reps or interval time than last week); week "+(b.len)+" is the lighter week."}`:"not set up"})()}
+SLEEP (Apple Watch): ${(()=>{const t=todayStr();const L=[0,1,2,3,4,5,6].map(i=>addDays(t,-i)).map(d=>[d,healthOn(d)]).filter(([,h])=>h?.sleepMin);if(!L.length)return"no data yet";const a=L.reduce((x,[,h])=>x+slTot(h),0)/L.length;const sb=sleepBalance(t);return`${sb?`7-day sleep balance ${balTxt(sb)} (each day's sleep incl. naps minus its goal, surplus capped at +1h a day)${sb.bedBy!=null?`; usual wake ${fmtT(minHM(sb.wake))} (steady, likely an alarm), so lights out by ${fmtT(minHM(sb.bedBy))} tonight to hit tomorrow's goal`:""}; `:""}last 7 days avg ${fmtHM(Math.round(a))} including naps, ${L.filter(([d,h])=>slTot(h)>=sleepTarget(d)).length} of ${L.length} at goal (goal ${fmtHM(sleepTarget(t))} tonight; 6h most nights, 7.5h on the weekend sleep-in: Saturday if Saturday night was 7h+, otherwise Sunday; this weekend it is ${(()=>{const w=dow(t);const sat=w===6?t:w===0?addDays(t,-1):addDays(t,6-w);return DOW[dow(sleepInDay(sat))]})()}). Mention sleep only when it bears on training, recovery or food, or when asked.`})()}
 RECORDS: biggest strength session ${rc.vol?n0(rc.vol.value)+" lb ("+rc.vol.name+", "+rc.vol.date+")":"none yet"}; longest run ${rc.longRun?n1(rc.longRun.value)+" km ("+rc.longRun.date+")":"none yet"}; clean-night streak now ${rc.clean.cur} (best ${rc.clean.best}); ${s.proteinMin} g+ protein streak now ${rc.protein.cur} (best ${rc.protein.best}).${rc.fresh.length?" NEW IN THE LAST 2 DAYS (celebrate each once, in one specific line, unless you already did in the recent chat): "+rc.fresh.map(x=>x.text.replace(/<[^>]+>/g,"")).join("; ")+".":""}\n`}
 function challengeStatus(){const ch=kickoff?.challenge;if(!ch||!Array.isArray(ch.days)||!ch.days.length)return null;const t=todayStr(),s=S();
   if(!kickoff.date||addDays(kickoff.date,7)<=t||kickoff.date>t)return null;
@@ -1212,10 +1267,25 @@ function challengeStatus(){const ch=kickoff?.challenge;if(!ch||!Array.isArray(ch
     if(night){const w=addDays(d,1);st=x.ok?"done":d>t?"up":(w>=t&&x.pending)?"now":"miss"}
     else st=d>t?"up":d===t?(x.ok?"done":dayDone(d)?"miss":"now"):(x.ok?"done":"miss");return{d,st,night,...x}});
   return{label:ch.label||"This week's challenge",metric:ch.metric,min,items,done:items.filter(x=>x.st==="done").length}}
+/* Afternoon protein check-in: from 1:30 PM, if you're behind the pace to reach your protein floor by kitchen close, say how far
+   and offer the usuals that close the gap best (most protein for the calories left), each one tap to log. */
+function proteinPlan(d){const s=S(),t=totals(d);if(d!==todayStr()||isFlex(d))return null;
+  const o=hm2min(s.open),c=hm2min(s.close),n=hm2min(nowHM());if(n<13*60+30||n>=c)return null;
+  const goal=+s.proteinMin||130,frac=Math.max(.15,Math.min(1,(n-o)/(c-o))),pace=Math.round(goal*frac),need=Math.max(0,goal-t.protein);
+  if(need<=0||t.protein>=pace-10)return null;
+  const kLeft=Math.max(0,dayKcal(d)-t.kcal);const hrs=Math.max(.5,(c-n)/60);
+  const picks=savedList().filter(u=>+u.protein>=12).map(u=>({...u,_r:(+u.protein)/Math.max(80,+u.kcal||0),fit:(+u.kcal||0)<=kLeft+150})).sort((a,b)=>(b.fit-a.fit)||(+b.protein-+a.protein)||(b._r-a._r)).slice(0,3);
+  return{goal,pace,need,have:Math.round(t.protein),kLeft,hrs,picks,close:s.close}}
+function proteinCheckCard(d){const pp=proteinPlan(d);if(!pp)return"";let snooze=0;try{snooze=+localStorage.getItem("tf-pcheck-snooze")||0}catch{}
+  if(Date.now()<snooze)return"";
+  return`<section class="card pcheck"><div class="eyebrow">💪 Protein check-in</div>
+    <p class="pc-h"><b>${pp.have} g</b> so far. You need <b>${pp.need} g more</b> to reach ${pp.goal} g by ${fmtT(pp.close)}${pp.hrs>=2.5?`, about ${Math.round(pp.need/Math.max(1,Math.round(pp.hrs/2.5)))} g a meal`:""}.</p>
+    ${pp.picks.length?`<div class="eyebrow" style="margin-top:10px">Your usuals that close the gap</div><div class="uchips">${pp.picks.map(u=>`<button type="button" class="uchip" data-act="logSaved" data-id="${esc(u.id)}">${esc(u.name)}<small>+${n0(u.protein)} g protein · ${n0(u.kcal)} kcal${u.fit?"":" · over budget"}</small></button>`).join("")}</div>`:`<p class="sub">Save a few protein-heavy meals as usuals and they'll show up here to log in one tap.</p>`}
+    <button type="button" class="btn sm ghost" data-act="pcheckSnooze">Not now</button></section>`}
 function challengeCard(){const c=challengeStatus();if(!c)return"";
   const fmtV=x=>typeof x.v==="number"?n0(x.v)+(x.u?" "+x.u:""):esc(String(x.v||""));
-  return`<section class="card chal"><div class="head"><div><div class="eyebrow">This week's challenge</div><h2>${esc(c.label)}</h2></div><div class="chal-n">${c.done}/${c.items.length}</div></div>
-  <div class="chal-days">${c.items.map(x=>`<div class="cd ${x.st}"><div class="dw">${DOW[dow(x.d)]}</div><div class="ic">${x.st==="done"?"✓":x.st==="miss"?"✗":x.st==="now"?"●":"○"}</div><div class="vv">${x.st==="up"?"to come":x.st==="now"?(x.night?(x.d===todayStr()?"tonight":"syncing"):fmtV(x)+" so far"):fmtV(x)}</div></div>`).join("")}</div></section>`}
+  return`<section class="card chal"><div class="head"><div><div class="eyebrow">Weekly challenge</div><h2>${esc(c.label)}</h2></div><div class="chal-n">${c.done}/${c.items.length}</div></div>
+  <div class="chal-days">${c.items.map(x=>`<div class="cd ${x.st}"><div class="dw">${DOW[dow(x.d)]}</div><div class="ic">${x.st==="done"?"✓":x.st==="miss"?"✗":x.st==="now"?"●":"○"}</div><div class="vv">${x.st==="up"?"to come":x.st==="now"?(x.night?(x.d===todayStr()?"tonight":"syncing"):fmtV(x)+" so far"):fmtV(x)}</div></div>`).join("")}</div>${kickoffLive()&&!kickoffCard()?`<button type="button" class="linkrow" style="padding-bottom:0" data-act="kickoffOpen">Re-read Sunday's kickoff ›</button>`:""}</section>`}
 function challengeLine(){const c=challengeStatus();if(!c)return"";return`THIS WEEK'S CHALLENGE (from the Sunday kickoff): ${c.label}.${c.metric==="sleep"||c.metric==="bedtime"?" (Sleep challenges count the night that starts on each listed date; the result arrives with the next morning's sleep sync.)":""} Progress: ${c.items.map(x=>`${DOW[dow(x.d)]} ${x.d} ${x.st==="done"?"DONE":x.st==="miss"?"missed":x.st==="now"?(x.night?(x.d===todayStr()?"TONIGHT (counts the night that starts this evening)":"waiting for the sleep sync")+"":"TODAY, "+(typeof x.v==="number"?n0(x.v)+" "+x.u:x.v))+" so far":"upcoming"}`).join("; ")}. On a challenge day, mention progress when it's useful (e.g. how much is left and the time to close); celebrate when it's done.\n`}
 function mealIdeasLine(){const s=S(),t=todayStr(),tt=totals(t);
   const sv=savedList().slice(0,15).map(m=>`${m.name}: ${n0(m.kcal)} kcal ${n0(m.protein)}/${n0(m.carbs)}/${n0(m.fat)}`).join("; ");
@@ -1316,20 +1386,22 @@ function vToday(){
   ${isT?syncNoteHTML():""}
   ${isT?kickoffCard():""}
   ${isT?monthReportCard():""}
-  ${isT?challengeCard():""}
-  ${isT?recordsCard():""}
   ${isT&&awayFromHome()&&!isTravel(d)&&!(S().travelAsked||{})[d]?`<div class="note row wrap">Your phone is on ${esc(DEV_TZ.replace(/_/g," ").split("/").pop())} time. Mark today as a travel day? <button class="btn sm" data-act="travelDay" data-d="${d}" data-on="1">Yes</button><button class="btn sm ghost" data-act="travelNo" data-d="${d}">No</button></div>`:""}
   ${isT&&weighToday()?`<button class="note weighnote" data-act="addWeight"><b>⚖ Weigh-in day</b> · ${(S().weighDays||[]).map(i=>DOW[i]).join(" & ")} · last ${(()=>{const l=weights().slice(-1)[0];return l?n1(l.lb)+" lb, "+short(l.date):"none yet"})()} <span class="pill acc">Weigh in</span></button>`:""}
-  <div class="row wrap">${kitchen}${isTravel(d)?`<span class="pill acc">✈ Travel day</span>`:""}${isOff(d)?`<span class="pill">Not counted${offRange(d).label?" · "+esc(offRange(d).label):""}</span>`:""}<button type="button" class="btn sm ghost" data-act="travelDay" data-d="${d}" data-on="${isTravel(d)?0:1}" style="margin-left:auto">${isTravel(d)?"Not a travel day":"✈ Travel day"}</button></div>
   <section class="card">
+    <div class="kline">${kitchen}${isTravel(d)?`<span class="pill acc">✈ Travel day</span>`:""}${isOff(d)?`<span class="pill">Not counted${offRange(d).label?" · "+esc(offRange(d).label):""}</span>`:""}<button type="button" class="ktrav" data-act="travelDay" data-d="${d}" data-on="${isTravel(d)?0:1}" aria-label="${isTravel(d)?"Not a travel day":"Mark as travel day"}" title="${isTravel(d)?"Not a travel day":"Mark as travel day"}">${isTravel(d)?"✈ Undo":"✈"}</button></div>
     <div class="head"><div><div class="eyebrow">${flex?"Flex day · no calorie flag":"Calories · "+n0(K)+" target"+(fu.tier!=="normal"?" · "+fu.label+(fu.tier==="hard"?` +${n0(fu.extra)}`+(fu.scaled?" (from your session intensity)":" (planned, sharpens once you log)"):"")+(fu.auto?" · big session logged":""):"")}</div>
       <div class="big" style="margin-top:8px">${n0(t.kcal)}<small>kcal</small></div></div>
       <div style="text-align:right"><div class="eyebrow">${left>=0?"Left":"Over"}</div><div class="mid" style="margin-top:6px;color:${left>=0?"var(--fg)":"var(--bad)"}">${n0(Math.abs(left))}</div></div></div>
     ${meter(t.kcal,K-200,K+200,K*1.25,kcalCls)}
     <p class="sub">${t.n} ${t.n===1?"entry":"entries"} · green band is ±200 kcal of target</p>
     <div style="margin-top:8px">${mrow("Protein",t.protein,s.proteinMin,s.proteinMax,"protein")}${mrow("Fat",t.fat,s.fatMin,s.fatMax,"fat")}${mrow("Carbs",t.carbs,cLo,cHi,"carbs")}</div>
-    <div class="row" style="gap:8px;margin-top:6px"><button class="btn line" style="flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap" data-act="addMeal">Add meal</button><button class="btn line" style="flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap" data-act="scan"><svg width="20" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v14M6.5 3v14M10 3v14M13 3v14M17 3v14M21 3v14"/></svg> Scan</button><button class="btn" style="flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap" data-act="photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Photo</button></div>
+    <div class="row addrow" style="gap:8px;margin-top:6px"><button class="btn" style="flex:2 1 0;min-width:0" data-act="addMeal">＋ Add meal</button><button class="btn line" style="flex:1 1 0;min-width:0;white-space:nowrap" data-act="moreAdd" aria-label="More ways to add">More ▾</button></div>
   </section>
+  ${isT?proteinCheckCard(d):""}
+  ${isT?mixPromptCard(d):""}
+  ${isT?challengeCard():""}
+  ${isT?recordsCard():""}
   <div class="grid2 stack">
     <section class="card"><div class="eyebrow">Hydration</div>
       <div class="row" style="margin-top:10px;align-items:flex-end;justify-content:space-between;gap:12px">
@@ -1447,7 +1519,7 @@ function vFood(){
   const d=date,ms=mealsOn(d),t=totals(d),sv=savedList();
   return`<div class="view">
   <section class="card"><div class="eyebrow">Food log · ${longD(d)}</div><h2>${ms.length} ${ms.length===1?"entry":"entries"} · ${n0(t.kcal)} kcal</h2><p class="sub">${n0(t.protein)} g protein · ${n0(t.carbs)} g carbs · ${n0(t.fat)} g fat</p>
-    <div class="row" style="gap:8px;margin-top:12px"><button class="btn line" style="flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap" data-act="addMeal">Add meal</button><button class="btn line" style="flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap" data-act="scan"><svg width="20" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v14M6.5 3v14M10 3v14M13 3v14M17 3v14M21 3v14"/></svg> Scan</button><button class="btn" style="flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap" data-act="photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Photo</button></div>
+    <div class="row addrow" style="gap:8px;margin-top:12px"><button class="btn" style="flex:2 1 0;min-width:0" data-act="addMeal">＋ Add meal</button><button class="btn line" style="flex:1 1 0;min-width:0;white-space:nowrap" data-act="moreAdd" aria-label="More ways to add">More ▾</button></div>
     <div class="list" style="margin-top:8px">${ms.length?ms.slice().reverse().map(mItem).join(""):`<div class="empty">Nothing logged for this day. Tap <b>Add meal</b>, log a usual below, or tell the Coach what you ate.</div>`}</div></section>
   ${usualCard()}
   <section class="card"><div class="head"><div><div class="eyebrow">Saved meals</div><h2>Your usuals, one tap to log</h2><p class="sub">Logs the full meal as stored, at the current time on ${d===todayStr()?"today":short(d)}.</p></div><button class="btn line sm" data-act="addSaved">Add</button></div>
@@ -1460,13 +1532,14 @@ function vTrain(){
   const s=S(),t=todayStr(),ws=weekStart(date),ww=weekWorkouts(ws);
   const rows=[0,1,2,3,4,5,6].map(i=>{const d=addDays(ws,i),x=sessionState(d),flex=isFlex(d);
     const det=x.ws.length?"Logged: "+x.ws.map(w=>w.name).join(", "):x.p.detail;
-    return`<div class="pday ${x.st}"><span class="bar"></span><div class="dw">${DOW[dow(d)]}<span>${short(d)}</span></div><div><div class="ti">${esc(x.p.title)} ${flex?'<span class="pill cool">Flex day</span>':""}</div><div class="de">${esc(det)}</div></div><span class="pill ${x.st==="done"?"good":x.st==="today"?"acc":x.st==="miss"?"bad":""}">${x.label}</span></div>`}).join("");
+    return`<div class="pday ${x.st}"><span class="bar"></span><div class="dw">${DOW[dow(d)]}<span>${short(d)}</span></div><div><div class="ti">${esc(x.p.title)} ${flex?'<span class="pill cool">Flex day</span>':""}${(S().daySwaps||{})[d]?`<span class="pill cool">⇄ from ${DOW[dow(S().daySwaps[d])]}</span>`:""}</div><div class="de">${esc(det)}</div></div><span class="pill ${x.st==="done"?"good":x.st==="today"?"acc":x.st==="miss"?"bad":""}">${x.label}</span></div>`}).join("");
   const planned=[0,1,2,3,4,5,6].filter(i=>planOn(addDays(ws,i)).kind!=="rest").length,done=[0,1,2,3,4,5,6].filter(i=>sessionState(addDays(ws,i)).st==="done").length;
   const vol=ww.filter(w=>w.type==="strength").reduce((a,w)=>a+(+w.volumeKg||0),0),km=ww.filter(w=>w.type==="run").reduce((a,w)=>a+(+w.distanceKm||0),0);
   const pr=prs(),rec=allWorkouts().slice(0,10);
   return`<div class="view">
   <section class="card"><div class="head"><div><div class="eyebrow">Week of Sun, ${short(ws)}</div><h2>This week</h2><p class="sub">${done} of ${planned} planned sessions complete${s.profile?" · "+esc(s.profile):""}</p>${(()=>{const b=blockInfo(ws);return b?`<div style="margin-top:6px">${blockPill(ws)}</div>${b.light?`<p class="small" style="margin-top:6px">Lighter week: same sessions, about a third less work. Shorter classes or fewer sets, easier intervals, nothing to max.</p>`:""}`:""})()}</div><button class="btn line sm" data-act="settings">Edit routine</button></div>
     <div class="plan" style="margin-top:10px">${rows}</div>
+    ${mixChooser(ws)}
     <div class="row" style="gap:8px;margin-top:12px"><button class="btn line" style="flex:1" data-act="addWorkout">Log workout</button><button class="btn" style="flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap" data-act="photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Photo</button></div></section>
   <section class="card"><div class="stats"><div class="stat"><div class="l">Sessions</div><div class="mid">${ww.length}</div></div><div class="stat"><div class="l">Volume</div><div class="mid">${vol>=10000?n1(vol/1000)+"<small>k lb</small>":n0(vol)+"<small>lb</small>"}</div></div><div class="stat"><div class="l">Run</div><div class="mid">${n1(km)}<small>km</small></div></div></div></section>
   <section class="card"><div class="eyebrow">Personal records</div><h2>Your best work</h2>
@@ -1702,7 +1775,7 @@ function sleepTrendCard(){const t=todayStr();const days=[];for(let i=13;i>=0;i--
   const beds=last7.map(([,h])=>h.bed).filter(Boolean).map(b=>{const[hh,mm]=b.split(":").map(Number);return(hh<12?hh+24:hh)*60+mm});
   const bf=m=>fmtT(pad(Math.floor(m/60)%24)+":"+pad(m%60));
   return`<section class="card"><div class="eyebrow">Recovery</div><h2>Sleep, last 14 nights</h2>
-  <p class="sub">${avg!=null?`Last 7: average <b>${fmtHM(Math.round(avg))}</b>, ${met} of ${last7.length} nights at target${beds.length>1?`, asleep between ${bf(Math.min(...beds))} and ${bf(Math.max(...beds))}`:""}.`:""} Dashed line is the goal: ${goalT(sleepTarget("2026-11-16"))} most nights, ${goalT(sleepTarget("2026-11-15"))} into Sunday. Naps count toward the day and sit on top in green.</p>
+  <p class="sub">${(()=>{const b=sleepBalance();return b?`Sleep balance, last 7 days: <b style="color:var(--${b.bal<=-120?"bad":b.bal<-20?"warn":"good"})">${balTxt(b)}</b>${b.bedBy!=null?` · usually up at ${fmtT(minHM(b.wake))}, so lights out by ${fmtT(minHM(b.bedBy))} tonight`:""}.<br>`:""})()}${avg!=null?`Last 7: average <b>${fmtHM(Math.round(avg))}</b>, ${met} of ${last7.length} nights at target${beds.length>1?`, asleep between ${bf(Math.min(...beds))} and ${bf(Math.max(...beds))}`:""}.`:""} Dashed line is the goal: ${goalT(sleepTarget("2026-11-16"))} most nights, ${goalT(sleepTarget("2026-11-15"))} into Sunday. Naps count toward the day and sit on top in green.</p>
   <svg class="chart ia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sleep per night, last 14 nights">${g}${lbl}</svg>${sleepLegend().replace(/<span><i style="background:var\(--s-awake\)"><\/i>Awake<\/span>/,'<span><i style="background:var(--s-nap)"></i>Nap</span>')}</section>`}
 const MORE_OPEN=new Set();
 document.addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.more){if(d.open)MORE_OPEN.add(d.dataset.more);else MORE_OPEN.delete(d.dataset.more)}},true);
@@ -2027,9 +2100,10 @@ function mealBuilder(start){if(start||!bld)bld={name:start?.name||"",items:[]};
 function mealSheet(m){
   const isNew=!m;m=m||{name:"",kcal:"",protein:"",carbs:"",fat:"",date:date,time:date===todayStr()?nowHM():"12:00"};
   openSheet(`<div class="head"><h3>${isNew?"Add meal":"Edit meal"}</h3><button class="iconbtn" data-x aria-label="Close">✕</button></div>
-  ${isNew?`<div class="row" style="gap:8px;margin-bottom:12px"><button type="button" class="btn line" data-act="buildMeal" style="flex:1 1 0;min-width:0">＋ From ingredients</button><button type="button" class="btn" id="mLabel" style="flex:1 1 0;min-width:0">Label photo</button></div><input type="file" accept="image/*" id="mLabelIn" hidden>`:""}
   <form class="form" id="mealForm">
     <div class="f"><label for="mName">What did you eat?</label><input id="mName" value="${esc(m.name)}" required></div>
+    ${isNew?(()=>{const sv=usualsByTime().slice(0,4);return`<div class="f" style="grid-column:1/-1">${sv.length?`<div class="small muted" style="font-weight:700">Or log a usual in one tap</div><div class="uchips sm">${sv.map(u=>`<button type="button" class="uchip" data-act="logSaved" data-id="${esc(u.id)}" data-close="1"><span>${esc(u.name)}</span><small>${n0(u.protein)} g P · ${n0(u.kcal)}</small></button>`).join("")}</div>`:""}
+      <button type="button" class="linkrow" data-act="moreAdd">More ways: barcode, photo, label, ingredients ›</button></div>`})():""}
     ${!isNew&&(m.parts?.length||m.ingredients)?`<details class="f" style="grid-column:1/-1"><summary style="font-size:16px;font-weight:700;cursor:pointer">Ingredients${m.parts?.length?` (${m.parts.length})`:""}</summary><div class="small" style="margin-top:6px;line-height:1.5">${m.parts?.length?m.parts.map(x=>`${esc(x.name)}${x.amount?` (${esc(x.amount)})`:""} · ${n0(x.kcal)} kcal`).join("<br>"):esc(m.ingredients)}</div></details>`:""}
     ${m.est?`<div class="note estnote" style="grid-column:1/-1;margin:0"><div class="eyebrow">Coach's ${m.est.conf==="low"?"rough guess":"estimate"}</div><div class="small" style="margin-top:4px">${m.est.note?esc(m.est.note):"Portions estimated from your message or photo."}</div></div>`:""}
     ${isNew?"":`<div class="f" style="grid-column:1/-1"><label>Portion was actually</label><div class="row wrap" style="gap:6px">${[0.5,0.75,1.25,1.5,2].map(k=>`<button type="button" class="btn sm line" data-scale="${k}">×${k}</button>`).join("")}</div><span class="hint">Scales kcal and macros. Or type exact numbers below. Saving confirms the entry.</span></div>`}
@@ -2042,7 +2116,7 @@ function mealSheet(m){
     ${isNew?`<p class="hint" style="grid-column:span 4;margin:0">Faster: tell the Coach what you ate and it estimates and logs it.</p>`:""}
     ${isNew?`<label class="f row" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="mSave" style="width:auto"> <span class="small">Save as a usual</span></label>`:(()=>{const k=normName(m.name);const has=k&&savedList().some(x=>normName(x.name)===k);return`<div class="f"><button type="button" class="btn line" id="mUsual" ${has?"disabled":""} style="width:100%">${has?"✓ Already in your quick adds":"☆ Add to quick add (Saved meals)"}</button><span class="hint">${has?"Find it under Saved meals on the Food tab.":"Saves this meal with the numbers above, so next time it's one tap."}</span></div>`})()}
     <div class="f row" style="flex-direction:row;gap:8px;margin-top:4px"><button class="btn" style="flex:1" type="submit">${isNew?"Log meal":"Save changes"}</button>${isNew?"":`<button type="button" class="btn danger" id="mDel">Delete</button>`}</div>
-  </form>`,async el=>{const ml=el.querySelector("#mLabel");if(ml){ml.onclick=()=>el.querySelector("#mLabelIn").click();el.querySelector("#mLabelIn").onchange=e=>{const f=e.target.files[0];if(f)labelSheet(f,"log")}}
+  </form>`,async el=>{
 
     el.querySelector("[data-x]").onclick=closeSheet;
     const base={};for(const f of["mKcal","mP","mC","mF"])base[f]=num(el.querySelector("#"+f).value);
@@ -2263,6 +2337,29 @@ function clientTools(){return{
     await store.set(c,id,o);const ch=[];if(o.date!==ex.date)ch.push("moved to "+short(o.date));if(o.time!==ex.time)ch.push(fmtT(o.time));if(c==="meals"&&(o.kcal!==ex.kcal||o.protein!==ex.protein))ch.push(`${o.kcal} kcal, ${o.protein} g protein`);if(o.name!==ex.name)ch.push("renamed");
     pendingActions.push(c==="meals"?{text:`Updated ${o.name}${ch.length?" · "+ch.join(", "):""}${dayTag(o.date)}`,meal:id}:`Updated workout: ${o.name}${ch.length?" · "+ch.join(", "):""}${dayTag(o.date)}`);
     return JSON.stringify({ok:true,id,...o,...dayLine(o.date)})},
+  swap_days:async p=>{const a=okDate(p.date_a),st=S();const ds={...(st.daySwaps||{})},sp={...(st.sessionPick||{})};
+    if(p.undo){const o=ds[a];if(o){delete ds[a];delete ds[o];if(sp[a]||sp[o]){const x=sp[a];if(sp[o])sp[a]=sp[o];else delete sp[a];if(x)sp[o]=x;else delete sp[o]}}
+      const sat=swapSat(a),sw={...(st.weekendSwap||{})};if(sat&&sw[sat])delete sw[sat];
+      await store.set("settings","main",{...(col.settings.main||{}),daySwaps:ds,sessionPick:sp,weekendSwap:sw});pendingActions.push(`Swap undone${dayTag(a)}`);return JSON.stringify({ok:true,[a]:planOn(a).title,...(o?{[o]:planOn(o).title}:{})})}
+    const b2=okDate(p.date_b);if(a===b2)return"Error: pick two different days";if(Math.abs((parse(a)-parse(b2))/864e5)>7)return"Error: swap days within a week of each other";
+    if(ds[a]||ds[b2])return"Error: one of these days is already swapped. Undo that first (undo:true).";
+    const sa=swapSat(a),sb=swapSat(b2);
+    if(sa&&sa===sb){const sw={...(st.weekendSwap||{}),[sa]:true};await store.set("settings","main",{...(col.settings.main||{}),weekendSwap:sw})}
+    else{ds[a]=b2;ds[b2]=a;const x=sp[a];if(sp[b2])sp[a]=sp[b2];else delete sp[a];if(x)sp[b2]=x;else delete sp[b2];await store.set("settings","main",{...(col.settings.main||{}),daySwaps:ds,sessionPick:sp})}
+    pendingActions.push(`Swapped ${DOW[dow(a)]} and ${DOW[dow(b2)]}: ${DOW[dow(a)]} is now ${planOn(a).title}`);return JSON.stringify({ok:true,[a]:planOn(a).title,[b2]:planOn(b2).title})},
+  set_travel_day:async p=>{const d=okDate(p.date),on=p.on!==false&&p.on!=="false";const tr={...(S().travel||{})};if(on)tr[d]=true;else delete tr[d];
+    await store.set("settings","main",{...(col.settings.main||{}),travel:tr});pendingActions.push((on?"Travel day":"No longer a travel day")+dayTag(d));return JSON.stringify({ok:true,date:d,travel:on})},
+  log_usual:async p=>{const q=normName(p.name||"");const sv=savedList();if(!q)return JSON.stringify({error:"name required",usuals:sv.map(u=>u.name)});
+    const hits=sv.filter(u=>{const k=normName(u.name);return k===q||k.includes(q)||q.includes(k)});
+    if(hits.length!==1){const words=q.split(/\s+/).filter(w=>w.length>2);const h2=sv.filter(u=>words.every(w=>normName(u.name).includes(w)));if(h2.length===1)hits.splice(0,hits.length,h2[0]);
+      else return JSON.stringify({error:hits.length?"more than one usual matches":"no usual matches that name",usuals:(hits.length?hits:sv).map(u=>u.name)})}
+    const u=hits[0];const d={name:u.name,kcal:u.kcal,protein:u.protein,carbs:u.carbs,fat:u.fat,date:okDate(p.date),time:okTime(p.time,okDate(p.date)),created:Date.now()};
+    const id=await store.add("meals",d);pendingActions.push({text:`Logged usual: ${d.name} · ${d.kcal} kcal, ${d.protein} g protein${dayTag(d.date)}`,meal:id});return JSON.stringify({id,...d,...dayLine(d.date)})},
+  plan_cardio:async p=>{if(p.week_mix){const k=MIXES.find(x=>x[0]===p.week_mix||x[1].toLowerCase()===String(p.week_mix).toLowerCase())?.[0];if(!k)return JSON.stringify({error:"unknown mix",options:MIXES.map(x=>x[0]+" = "+x[1])});
+      const ws=weekStart(okDate(p.date));const m=await applyMix(ws,k);pendingActions.push(`Cardio this week: ${m[1]}`);return JSON.stringify({ok:true,week_of:ws,mix:m[1],days:cardioDays(ws).map(d=>({date:d,session:planOn(d).title}))})}
+    const d=okDate(p.date);const a=altKind(S().plan[planIdx(d)]);if(!a)return"Error: "+d+" isn't a cardio day ("+planOn(d).title+")";const k=String(p.activity||"");
+    const sp={...(S().sessionPick||{})};if(!k||k==="plan")delete sp[d];else{if(!ALTS[a].some(x=>x[0]===k))return JSON.stringify({error:"not an option that day",options:ALTS[a].map(x=>x[0])});sp[d]=k}
+    await store.set("settings","main",{...(col.settings.main||{}),sessionPick:sp});pendingActions.push(`${DOW[dow(d)]}: ${planOn(d).title}`);return JSON.stringify({ok:true,date:d,session:planOn(d).title,detail:planOn(d).detail})},
   remember_about_me:async p=>{const f=String(p.fact||"").trim().slice(0,240);if(!f)return"Error: fact required";await store.set("settings","memory",{notes:notes().concat([{text:f,at:todayStr()}]).slice(-60)});pendingActions.push("Remembered: "+f);return"saved"},
   get_days:async p=>{const from=okDate(p.from),to=okDate(p.to);await ensureRange(from,to);let d=from,out=[];for(let k=0;k<31&&d<=to;k++){const ms=mealsOn(d),t=totals(d),x=sessionState(d);out.push({date:d,weekday:DOW[dow(d)],planned_session:x.p.title+" ("+x.p.kind+")",session_status:x.label,flex_night:isFlex(d),travel_day:isTravel(d),
       totals:{kcal:t.kcal,protein:t.protein,carbs:t.carbs,fat:t.fat},water_ml:waterOn(d),last_food:ms.length?ms[ms.length-1].time:null,after_close:ms.filter(isLate).map(m=>m.time+" "+m.name),
@@ -2413,8 +2510,10 @@ function monthReportCard(){const t=todayStr();const m=addDays(t.slice(0,7)+"-01"
   return`<section class="card mrep"><div class="eyebrow">📊 New · ${esc(title)} report</div><p class="mrep-h">${esc(head)}</p>
     ${recs.length?`<div class="eyebrow" style="margin-top:12px">For this month</div><ul class="mrep-l">${recs.map(r=>`<li>${r}</li>`).join("")}</ul>`:""}
     <div class="mrep-b"><button type="button" class="btn" data-act="fullReport" data-m="${m}">Open report</button><button type="button" class="btn ghost" data-act="mrepSeen" data-m="${m}">Got it</button></div></section>`}
-function kickoffCard(){if(!kickoff||!kickoff.date||addDays(kickoff.date,7)<=todayStr()||kickoff.date>todayStr())return"";
-  const heard=kickoffHeard();const q=kickoff.quote?`<blockquote class="ko-q">${esc(kickoff.quote)}</blockquote>`:"";
+function kickoffLive(){return!!(kickoff&&kickoff.date&&addDays(kickoff.date,7)>todayStr()&&kickoff.date<=todayStr())}
+/* On Today only until it's been heard or marked "Got it", and never past Monday. After that it opens from the challenge card. */
+function kickoffCard(){if(!kickoffLive()||kickoffHeard()||todayStr()>addDays(kickoff.date,1))return"";
+  const heard=false;const q=kickoff.quote?`<blockquote class="ko-q">${esc(kickoff.quote)}</blockquote>`:"";
   const btn=`<button type="button" class="btn ko-play" data-act="kickoffPlay">${kickoffPlaying?"■ Stop":"▶ "+(heard?"Play again":"Play with Aaron")}</button>`;
   return`<details class="card kickoff" ${heard?"":"open"}><summary><span class="eyebrow">Week kickoff · ${short(kickoff.date)}</span>${heard?`<span class="ko-mini">${esc(kickoff.text.split(/(?<=[.!?])\s/)[0])}</span>`:""}</summary>
   <div class="ko-text">${esc(kickoff.text).replace(/\n{2,}/g,"</p><p>").replace(/^/,"<p>")+"</p>"}</div>${q}<div class="row" style="margin-top:12px;gap:8px">${btn}${heard?"":`<button type="button" class="btn ghost" data-act="kickoffDone">Got it</button>`}</div></details>`}
@@ -2541,11 +2640,19 @@ document.addEventListener("click",async e=>{
   else if(a==="waterHelp")waterHelpSheet();
   else if(a==="settings")settingsSheet();
   else if(a==="addSaved")savedSheet();
-  else if(a==="scan")scanSheet();
-  else if(a==="buildMeal")mealBuilder({name:""});
+  else if(a==="scan"){closeSheet();scanSheet()}
+  else if(a==="moreAdd"){openSheet(`<div class="head"><h3>More ways to add</h3><button class="iconbtn" data-x aria-label="Close">✕</button></div>
+    <div class="moreadd">
+      <button type="button" class="ma" data-act="scan"><b>▥ Scan a barcode</b><small>Packaged food, looked up automatically</small></button>
+      <button type="button" class="ma" data-act="photo"><b>📷 Photo of your meal</b><small>The Coach estimates it from the picture</small></button>
+      <button type="button" class="ma" data-act="labelPick"><b>🏷 Nutrition label</b><small>Read the numbers off a label photo</small></button>
+      <button type="button" class="ma" data-act="buildMeal"><b>🥣 Build from ingredients</b><small>Weigh it out item by item</small></button>
+    </div>`)}
+  else if(a==="labelPick"){closeSheet();const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=e=>{const f=e.target.files[0];if(f)labelSheet(f,"log")};i.click()}
+  else if(a==="buildMeal"){closeSheet();mealBuilder({name:""})}
   else if(a==="wRange"){try{localStorage.setItem("tf-wrange",b.dataset.r)}catch{}render()}
   else if(a==="editSaved")savedSheet({id,...col.saved[id]});
-  else if(a==="logSaved"){const m=col.saved[id];b.disabled=true;await safe(store.add("meals",{name:m.name,kcal:m.kcal,protein:m.protein,carbs:m.carbs,fat:m.fat,date,time:date===todayStr()?nowHM():"12:00",created:Date.now()}),"Logged "+m.name);b.disabled=false}
+  else if(a==="logSaved"){const m=col.saved[id];if(!m)return;if(b.dataset.close)closeSheet();b.disabled=true;await safe(store.add("meals",{name:m.name,kcal:m.kcal,protein:m.protein,carbs:m.carbs,fat:m.fat,date,time:date===todayStr()?nowHM():"12:00",created:Date.now()}),"Logged "+m.name);b.disabled=false}
   else if(a==="moveSaved"){const sv=savedList();const i=sv.findIndex(x=>x.id===id),j=i+(+b.dataset.dir);if(j<0||j>=sv.length)return;
     const A=sv[i],B=sv[j];const{id:ia,...da}=A,{id:ib,...dbb}=B;const oa=i,ob=j;await safe(store.set("saved",ia,{...da,order:ob}));await safe(store.set("saved",ib,{...dbb,order:oa}));
     sv.forEach((x,k)=>{if(k!==i&&k!==j&&x.order!==k){const{id:ix,...dx}=x;store.set("saved",ix,{...dx,order:k}).catch(()=>{})}})}
@@ -2576,6 +2683,7 @@ document.addEventListener("click",async e=>{
   else if(a==="retryLoad"){loadAll()}
   else if(a==="disconnect"){if(b.dataset.armed){try{localStorage.removeItem(CFG_KEY)}catch{};cfg=null;closeSheet();await endConv();COLS.forEach(c=>col[c]={});render()}else{b.dataset.armed="1";b.textContent="Tap again to disconnect"}}
   else if(a==="endRecovery"){const r={...(S().recovery||{})};const y=addDays(todayStr(),-1);const st={...(col.settings.main||{})};if(r.from>y)delete st.recovery;else st.recovery={...r,to:y};await safe(store.set("settings","main",st),"Recovery week ended. Your plan is back from today.")}
+  else if(a==="setMix"){const m=MIXES.find(x=>x[0]===b.dataset.k);if(!m)return;haptic();await safe(applyMix(b.dataset.ws,b.dataset.k),b.dataset.k==="plan"?"Back to the plan this week":"This week: "+m[1])}
   else if(a==="sessionPick"){const sp={...(S().sessionPick||{})};if(b.dataset.k)sp[b.dataset.d]=b.dataset.k;else delete sp[b.dataset.d];haptic();await safe(store.set("settings","main",{...(col.settings.main||{}),sessionPick:sp}),b.dataset.k?"Planned: "+(planOn(b.dataset.d).title):"Back to the plan")}
   else if(a==="weekendSwap"){const sw={...(S().weekendSwap||{})};if(b.dataset.on==="1")sw[b.dataset.sat]=true;else delete sw[b.dataset.sat];haptic();await safe(store.set("settings","main",{...(col.settings.main||{}),weekendSwap:sw}),b.dataset.on==="1"?"Weekend sessions swapped":"Swap undone")}
   else if(a==="syncHealth"){settingsSheet();setTimeout(()=>document.getElementById("syncHealthBox")?.scrollIntoView({block:"start"}),50)}
@@ -2591,7 +2699,12 @@ document.addEventListener("click",async e=>{
   else if(a==="healthHelp"){healthSheet()}
   else if(a==="dismissPattern"){const P={...(col.patterns.main||{})};P.dismissed=[...new Set([...(P.dismissed||[]),b.dataset.t])];await safe(store.set("patterns","main",P),"Hidden. The check-in won't bring it back.")}
   else if(a==="forgetNote"){const list=notes().slice();list.splice(+b.dataset.i,1);await safe(store.set("settings","memory",{notes:list}),"Removed")}
-  else if(a==="kickoffPlay"){playKickoff()}
+  else if(a==="kickoffPlay"){closeSheet();playKickoff()}
+  else if(a==="closeSheet"){closeSheet()}
+  else if(a==="pcheckSnooze"){try{localStorage.setItem("tf-pcheck-snooze",String(Date.now()+3*3600e3))}catch{}render()}
+  else if(a==="kickoffOpen"){if(!kickoffLive())return;const q=kickoff.quote?`<blockquote class="ko-q">${esc(kickoff.quote)}</blockquote>`:"";
+    openSheet(`<div class="kickoff ko-sheet"><div class="eyebrow">Week kickoff · ${short(kickoff.date)}</div><div class="ko-text">${esc(kickoff.text).replace(/\n{2,}/g,"</p><p>").replace(/^/,"<p>")+"</p>"}</div>${q}
+      <div class="row" style="margin-top:14px;gap:8px"><button type="button" class="btn ko-play" data-act="kickoffPlay">▶ Play with Aaron</button><button type="button" class="btn ghost" data-act="closeSheet">Close</button></div></div>`)}
   else if(a==="recSeen"){let seen={};try{seen=JSON.parse(localStorage.getItem("tf-rec-seen")||"{}")}catch{}for(const k of (b.dataset.k||"").split("|"))seen[k]=1;try{localStorage.setItem("tf-rec-seen",JSON.stringify(seen))}catch{}render()}
   else if(a==="kickoffDone"){try{localStorage.setItem("tf-kickoff-heard",kickoff?.date||"")}catch{}render()}
   else if(a==="voiceConn"){try{localStorage.setItem("tf-voice-conn",b.dataset.v)}catch{}if(convMode==="voice")await endConv();document.querySelectorAll("[data-act=voiceConn]").forEach(x=>{const on=x.dataset.v===b.dataset.v;x.classList.toggle("ghost",!on);x.setAttribute("aria-pressed",on)});toast(b.dataset.v==="websocket"?"Mode B: tap the mic to try it":"Mode A: tap the mic to try it")}
@@ -2632,9 +2745,21 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-19c"; /* bump on every change so phones reload */
-async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
-  if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
+const BUILD="2026-12-20a"; /* bump on every change so phones reload */
+/* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
+   switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
+   The plain address is also refetched past the cache, so the next launch opens the new version directly. */
+const BOOT_AT=Date.now();let newBuild=null,lastBuildCheck=0;
+function goNewBuild(b){try{fetch(location.pathname,{cache:"reload"}).catch(()=>{})}catch{}const u=new URL(location.href);u.searchParams.set("v",b);location.replace(u.toString())}
+function updateBar(){let el=document.getElementById("updBar");if(!newBuild){el?.remove();return}
+  if(!el){el=document.createElement("button");el.id="updBar";el.type="button";el.className="updbar";el.onclick=()=>goNewBuild(newBuild);document.body.appendChild(el)}
+  el.innerHTML="<b>Update ready</b> · tap to refresh"}
+async function checkBuild(){if(Date.now()-lastBuildCheck<60e3)return;lastBuildCheck=Date.now();
+  try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
+  if(!m||m[1]===BUILD)return;const u=new URL(location.href);if(u.searchParams.get("v")===m[1])return;/* already tried this one */
+  try{fetch(location.pathname,{cache:"reload"}).catch(()=>{})}catch{}
+  const busy=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)||!!document.querySelector(".scrim");
+  if(Date.now()-BOOT_AT<8000&&!busy)goNewBuild(m[1]);else{newBuild=m[1];updateBar()}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
 if(cfg&&loadCache())reapplyPending();
 /* Sleep handed over by the iPhone Shortcut: …/train-and-fuel/?sleep=Value~Start~End;… */
