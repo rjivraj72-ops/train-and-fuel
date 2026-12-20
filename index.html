@@ -2289,6 +2289,7 @@ function settingsSheet(){
     <div class="f"><button type="button" class="btn sm line" data-act="healthHelp">Apple Health sync setup</button><span class="hint">${(()=>{const ks=Object.keys(col.health||{}).sort();const l=ks.length?col.health[ks[ks.length-1]]:null;return l?.syncedAt?"Last synced "+new Date(l.syncedAt).toLocaleString("en-CA",{timeZone:HOME_TZ,month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"Not synced yet"})()}</span></div>
     <div class="f row" style="flex-direction:row;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm ghost" data-act="syncNow">Sync now</button><button type="button" class="btn sm danger" data-act="disconnect">Disconnect this device</button></div>
     <p class="hint" style="grid-column:span 4">Log saved to GitHub: ${esc(cfg?.repo||"")}</p>
+    <p class="small muted" style="text-align:center;margin:14px 0 0">Version ${BUILD}${newBuild?` · <b>update ready</b>, tap the bar at the top`:""}</p>
   </form>`,el=>{
     el.querySelector("[data-x]").onclick=closeSheet;
     el.querySelectorAll("[data-theme-set]").forEach(b=>b.onclick=()=>{const v=b.dataset.themeSet;try{localStorage.setItem("tf-theme",v)}catch{}applyTheme(v);
@@ -2784,7 +2785,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("pointerup",e=>{if(st&&e.pointerId===st.id)end()});document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id)end()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-20f"; /* bump on every change so phones reload */
+const BUILD="2026-12-20g"; /* bump on every change so phones reload */
 /* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
    switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
    The plain address is also refetched past the cache, so the next launch opens the new version directly. */
