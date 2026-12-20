@@ -324,6 +324,11 @@ async function open(browser, port, files, hash = "#today") {
       // Even if the layout is landscape while typing, the hidden rail's space isn't kept: box spans the screen
       { const r = await p2.evaluate(() => { document.body.classList.add("land"); const c = document.querySelector("#composer").getBoundingClientRect(); const out = { left: Math.round(c.left), right: Math.round(c.right), vw: innerWidth }; document.body.classList.remove("land"); return out; });
         check("Keyboard up in any layout: message box isn't pushed right", r.left < 30 && r.right <= r.vw + 1, r); }
+      // Camera-side inset (closed Duo): the pinned box still lines up with the chat, not pushed in
+      { await p2.addStyleTag({ content: ".composer.pin{padding-left:60px!important;padding-right:60px!important}" });
+        await p2.evaluate(() => document.activeElement?.blur()); await p2.waitForTimeout(200); await p2.focus("#chatIn"); await p2.waitForTimeout(500);
+        const r = await p2.evaluate(() => { const c = document.querySelector("#composer"), l = document.getElementById("chatLog").getBoundingClientRect(); const f = (c.querySelector("textarea,#chatIn")).getBoundingClientRect(); return { boxL: Math.round(c.getBoundingClientRect().left), logL: Math.round(l.left), fieldL: Math.round(f.left), pinned: c.classList.contains("pin") }; });
+        check("Pinned box lines up with the chat even with a wide screen-edge inset", r.pinned && Math.abs(r.boxL - r.logL) <= 2 && r.fieldL - r.logL < 40, r); }
       // A newer version appears while you're typing: a tap-to-refresh bar shows instead of reloading under you
       await p2.route(/index\.html\?check=/, r => r.fulfill({ contentType: "text/html", body: 'const BUILD="2099-01-01a"' }));
       const ub = await p2.evaluate(async () => { lastBuildCheck = 0; document.querySelector("#chatIn").focus(); await checkBuild(); const b = document.getElementById("updBar"); return { bar: !!b, txt: b?.textContent || "", url: location.search }; });

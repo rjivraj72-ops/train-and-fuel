@@ -398,6 +398,7 @@ body.wide #coachPane{display:block;position:fixed;top:0;right:0;bottom:0;width:4
 body.wide #coachPane .composer{bottom:0;padding-bottom:16px}
 body.wide #coachPane.drag{outline:3px dashed var(--accent);outline-offset:-8px}
 body.wide .scrim{align-items:center}
+body.kb:not(.wide)[data-view="coach"] .composer.pin[style*="--pinL"]{left:var(--pinL)!important;width:var(--pinW)!important;right:auto!important;max-width:none!important;margin:0!important;padding-left:0!important;padding-right:0!important}
 /* Open iPhone Duo (portrait or landscape) and other mid-size touch screens: pop-ups are a centred card, even padding all round
    (not the phone's bottom sheet, which left empty space below and, in landscape, a lopsided left inset). Small phones keep the bottom sheet. */
 @media (min-width:580px) and (min-height:420px){
@@ -2762,6 +2763,10 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
     const c=document.getElementById("composer");
     if(c){const pin=!!open&&document.activeElement?.id==="chatIn";c.classList.toggle("pin",pin);
       const o=vv?Math.max(0,window.innerHeight-vv.height-vv.offsetTop):0;document.documentElement.style.setProperty("--kbo",o+"px");
+      /* line the pinned box up with the chat above it, whatever the screen's edge insets (the closed Duo reports a wide one for its camera) */
+      if(pin){const log=document.getElementById("chatLog");const r=(log&&log.offsetWidth?log:document.getElementById("main")).getBoundingClientRect();
+        if(r.width>200){c.style.setProperty("--pinL",Math.round(r.left)+"px");c.style.setProperty("--pinW",Math.round(r.width)+"px")}}
+      else{c.style.removeProperty("--pinL");c.style.removeProperty("--pinW")}
       document.documentElement.style.setProperty("--comph",c.offsetHeight+"px")}
   }
   document.addEventListener("focusin",e=>{if(isField(e.target)){update();if(e.target.id==="chatIn")setTimeout(()=>{update();window.scrollTo(0,document.documentElement.scrollHeight)},300)}});
@@ -2788,7 +2793,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("pointerup",e=>{if(st&&e.pointerId===st.id)end()});document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id)end()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-20h"; /* bump on every change so phones reload */
+const BUILD="2026-12-20i"; /* bump on every change so phones reload */
 /* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
    switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
    The plain address is also refetched past the cache, so the next launch opens the new version directly. */
