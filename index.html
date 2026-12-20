@@ -185,7 +185,7 @@ button.item:hover .n{color:var(--accent)}
 
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--surface);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .sheet h3{font-family:var(--f-display);font-stretch:80%;font-size:24px;margin:0;font-weight:800}
 .form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 .form>*{min-width:0}
@@ -233,7 +233,7 @@ body.kb .tabs{display:none}
 body.kb .app{padding-bottom:8px}
 body.kb .composer{bottom:0}
 /* Phone + keyboard on Coach: pin the message box to the top of the keyboard (like the Claude app) */
-body.kb:not(.wide)[data-view="coach"] .composer.pin{position:fixed;left:0;right:0;bottom:var(--kbo,0px);margin:0 auto;max-width:560px;padding:8px max(16px,env(safe-area-inset-left,0px)) 8px max(16px,env(safe-area-inset-right,0px));background:var(--bg)}
+body.kb:not(.wide)[data-view="coach"] .composer.pin{position:fixed;left:0;right:0;bottom:var(--kbo,0px);margin:0 auto;max-width:560px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:var(--bg)}
 body.kb:not(.wide)[data-view="coach"] .app{padding-bottom:calc(var(--comph,140px) + 8px)}
 .composer{z-index:4;flex-wrap:wrap}
 .flags{display:flex;flex-direction:column;gap:6px;margin-top:10px}
@@ -403,7 +403,7 @@ body.kb:not(.wide)[data-view="coach"] .composer.pin[style*="--pinL"]{left:var(--
    (not the phone's bottom sheet, which left empty space below and, in landscape, a lopsided left inset). Small phones keep the bottom sheet. */
 @media (min-width:580px) and (min-height:420px){
   body.pwide:not(.wide) .scrim,body.land:not(.wide) .scrim{align-items:center;padding:16px}
-  body.pwide:not(.wide) .sheet,body.land:not(.wide) .sheet{max-width:640px;border-radius:20px;border-bottom:1px solid var(--line);max-height:min(86vh,900px);padding:22px 26px 24px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+  body.pwide:not(.wide) .sheet,body.land:not(.wide) .sheet{max-width:640px;border-radius:20px;border-bottom:1px solid var(--line);max-height:min(86vh,900px);padding:22px max(26px,env(safe-area-inset-right,0px)) 24px max(26px,env(safe-area-inset-left,0px));box-shadow:0 18px 50px rgba(0,0,0,.3)}
 }
 body.wide .sheet{max-width:640px;border-radius:18px;border-bottom:1px solid var(--line);max-height:86vh;padding:24px 28px}
 body.wide .toast{bottom:28px}
@@ -2793,7 +2793,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("pointerup",e=>{if(st&&e.pointerId===st.id)end()});document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id)end()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-20i"; /* bump on every change so phones reload */
+const BUILD="2026-12-20j"; /* bump on every change so phones reload */
 /* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
    switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
    The plain address is also refetched past the cache, so the next launch opens the new version directly. */
