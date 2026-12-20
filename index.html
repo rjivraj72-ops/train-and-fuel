@@ -632,7 +632,9 @@ body.dragging-usual{user-select:none;-webkit-user-select:none}
   body.land:not(.wide)[data-view="today"] #main>.view,body.land:not(.wide)[data-view="train"] #main>.view,body.land:not(.wide)[data-view="trends"] #main>.view{display:block;columns:2;column-gap:16px}
   body.land:not(.wide)[data-view] #main>.view>*{break-inside:avoid;-webkit-column-break-inside:avoid;width:100%;margin-top:0;margin-bottom:14px}
   body.land:not(.wide)[data-view="coach"] #main{max-width:760px;margin-inline:auto}
-  body.kb.land:not(.wide)[data-view="coach"] .composer.pin{max-width:760px;left:calc(76px + env(safe-area-inset-left,0px));right:0;padding-inline:18px}
+  body.kb.land:not(.wide)[data-view="coach"] .composer.pin{max-width:760px;left:0;right:0;margin:0 auto;padding-inline:18px}
+  /* the tab rail is hidden while the keyboard is up, so its space goes too */
+  body.kb.land:not(.wide) .app{margin-left:0!important}
   body.land:not(.wide)[data-view="food"] .head{flex-wrap:wrap;row-gap:10px}body.land:not(.wide)[data-view="food"] .head h2{font-size:26px}
   body.land:not(.wide)[data-view="food"] #main>.view{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
   body.land:not(.wide)[data-view="food"] #main>.view>section:last-child{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));max-height:calc(100vh - 80px - env(safe-area-inset-top,0px));overflow-y:auto}
@@ -1851,15 +1853,16 @@ const isWide=()=>WIDE_MQ.matches&&!TOUCH_MQ.matches&&!!cfg;
 /* Layout mode from the window size. The keyboard shrinks the visible height, which used to flip a portrait Duo into the
    landscape layout, so while a text field has focus and the width hasn't changed, keep the current layout. (Turning the
    phone changes the width, so that still switches.) Screen size isn't used: some foldables report the other display. */
-let _lmW=0;const _fullH={};
+let _lmW=0,_lmO="";const _fullH={};
 /* Which way the phone is held decides portrait vs landscape. The keyboard only ever shrinks the height, so on touch screens
    the height used is the tallest seen at this width (and the system's orientation when it reports one). */
 function layoutMode(){const W=innerWidth,ae=document.activeElement,touch=TOUCH_MQ.matches;
   const typing=ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.isContentEditable);
-  if(touch){if(!typing||!_fullH[W])_fullH[W]=Math.max(_fullH[W]||0,innerHeight)}
-  const H=touch?Math.max(_fullH[W]||0,innerHeight):innerHeight;
-  if(typing&&W===_lmW&&_lmW)return;_lmW=W;
-  const o=touch&&screen.orientation&&screen.orientation.type||"";const wider=o?o.startsWith("landscape"):W>H;
+  const o=touch&&screen.orientation&&screen.orientation.type||"",band=Math.round(W/60);
+  if(touch&&o!==_lmO){for(const k in _fullH)delete _fullH[k]}
+  if(touch&&!typing)_fullH[band]=Math.max(_fullH[band]||0,innerHeight);
+  const H=touch?Math.max(_fullH[band]||0,innerHeight):innerHeight;
+  if(typing&&_lmW&&(touch?o===_lmO:W===_lmW))return;_lmW=W;_lmO=o;const wider=o?o.startsWith("landscape"):W>H;
   const land=wider&&W>H&&(H<=520||(W>=760&&W<=(touch?1500:1099)&&H<=(touch?1000:900))),pwide=!land&&W>=580&&W<=1099&&H>=W;
   document.body.classList.toggle("land",land);document.body.classList.toggle("pwide",pwide)}
 addEventListener("resize",()=>layoutMode());addEventListener("orientationchange",()=>setTimeout(layoutMode,150));
@@ -2785,7 +2788,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("pointerup",e=>{if(st&&e.pointerId===st.id)end()});document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id)end()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-20g"; /* bump on every change so phones reload */
+const BUILD="2026-12-20h"; /* bump on every change so phones reload */
 /* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
    switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
    The plain address is also refetched past the cache, so the next launch opens the new version directly. */
