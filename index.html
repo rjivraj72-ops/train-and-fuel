@@ -1755,15 +1755,17 @@ function vTrends(){
 function refresh(){render()}
 const WIDE_MQ=matchMedia("(min-width:1100px)");
 const isWide=()=>WIDE_MQ.matches&&!!cfg;
-/* Layout mode from how the device is held. On touch screens use the screen's size and orientation (the visible area shrinks
-   when the keyboard opens, which used to flip a portrait Duo into the landscape layout). With a mouse, use the window. */
-function layoutMode(){let W,H;const coarse=matchMedia("(pointer:coarse)").matches;
-  if(coarse&&screen.width&&screen.height){const o=(screen.orientation&&screen.orientation.type)||"";const ang=typeof window.orientation==="number"?Math.abs(window.orientation)===90:null;
-    const land=o?o.startsWith("landscape"):ang!=null?ang:innerWidth>innerHeight;const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);W=land?a:b;H=land?b:a}
-  else{W=innerWidth;H=innerHeight}
+/* Layout mode from the window size. The keyboard shrinks the visible height, which used to flip a portrait Duo into the
+   landscape layout, so while a text field has focus and the width hasn't changed, keep the current layout. (Turning the
+   phone changes the width, so that still switches.) Screen size isn't used: some foldables report the other display. */
+let _lmW=0;
+function layoutMode(){const W=innerWidth,H=innerHeight,ae=document.activeElement;
+  const typing=ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.isContentEditable);
+  if(typing&&W===_lmW&&_lmW)return;_lmW=W;
   const land=W>H&&(H<=520||(W>=760&&W<=1099&&H<=900)),pwide=H>=W&&W>=580&&W<=1099;
   document.body.classList.toggle("land",land);document.body.classList.toggle("pwide",pwide)}
-addEventListener("resize",()=>layoutMode());addEventListener("orientationchange",()=>setTimeout(layoutMode,100));try{screen.orientation&&screen.orientation.addEventListener("change",()=>layoutMode())}catch{}
+addEventListener("resize",()=>layoutMode());addEventListener("orientationchange",()=>setTimeout(layoutMode,150));
+document.addEventListener("focusout",()=>setTimeout(layoutMode,400));
 document.addEventListener("DOMContentLoaded",layoutMode);if(document.body)layoutMode();
 function syncWide(){const w=isWide();const was=document.body.classList.contains("wide");document.body.classList.toggle("wide",w);
   if(w!==was){const pane=$("#coachPane"),main=$("#main");if(w){main.innerHTML="";if(view==="coach"){view="today";history.replaceState(null,"",location.pathname+location.search+"#today")}}else{pane.innerHTML=""}}}
@@ -2626,7 +2628,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-19a"; /* bump on every change so phones reload */
+const BUILD="2026-12-19b"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});

@@ -288,7 +288,7 @@ async function open(browser, port, files, hash = "#today") {
     }
     /* ===== Scenario C2: iPhone Duo inner screen, portrait (and with the keyboard up, which shrinks the visible area) ===== */
     {
-      const ctx = await browser.newContext({ ...devices["iPhone 13"], viewport: { width: 678, height: 936 }, screen: { width: 678, height: 936 }, timezoneId: "America/Vancouver" });
+      const ctx = await browser.newContext({ ...devices["iPhone 13"], viewport: { width: 678, height: 936 }, screen: { width: 440, height: 956 }, timezoneId: "America/Vancouver" });
       await ctx.clock.install({ time: new Date(NOW) });
       await ctx.addInitScript(() => { localStorage.setItem("tf-github", JSON.stringify({ repo: "test/data", token: "test" })); });
       const p2 = await ctx.newPage(); const e2 = []; p2.on("pageerror", e => e2.push(e.message)); p2.on("console", m => { if (m.text().startsWith("DBG")) console.log(m.text()) });
@@ -305,10 +305,11 @@ async function open(browser, port, files, hash = "#today") {
       check("Duo portrait: cards use the full width", pw.w >= pw.vw - 60, pw);
       await p2.evaluate(() => { location.hash = "#coach"; }); await p2.waitForTimeout(400);
       // On a real iPhone the screen and its orientation don't change when the keyboard opens; pin them, then shrink the visible area like the keyboard does.
-      await p2.evaluate(() => { Object.defineProperty(screen, "width", { get: () => 678 }); Object.defineProperty(screen, "height", { get: () => 936 });
+      await p2.evaluate(() => { Object.defineProperty(screen, "width", { get: () => 440 }); Object.defineProperty(screen, "height", { get: () => 956 });
         try { Object.defineProperty(screen.orientation, "type", { get: () => "portrait-primary" }); } catch {} Object.defineProperty(window, "orientation", { get: () => 0 }); });
-      await p2.setViewportSize({ width: 678, height: 420 });   // keyboard up: the visible area becomes wider than tall
-      await p2.focus("#chatIn").catch(() => {}); await p2.waitForTimeout(500);
+      await p2.focus("#chatIn"); await p2.waitForTimeout(100);   // tap the box first...
+      await p2.setViewportSize({ width: 678, height: 420 });   // ...then the keyboard opens: the visible area becomes wider than tall
+      await p2.waitForTimeout(500);
       const kb = await p2.evaluate(() => { const c = document.querySelector("#composer").getBoundingClientRect(); return { land: document.body.classList.contains("land"), left: Math.round(c.left), right: Math.round(c.right), vw: innerWidth }; });
       check("Duo portrait with keyboard: layout stays portrait, message box fits the screen", !kb.land && kb.left >= 0 && kb.right <= kb.vw + 1, kb);
       check("No script errors (Duo portrait)", e2.length === 0, e2);
