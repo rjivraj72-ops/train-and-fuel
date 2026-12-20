@@ -588,7 +588,7 @@ body.wide .rxbar .rx{flex:none;min-width:58px}
 .uchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}.uchip{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);font-size:15px;font-weight:700;cursor:pointer;max-width:100%}.uchip small{font-size:12px;font-weight:600;color:var(--muted)}
 .uchips.sm{display:grid;grid-template-columns:1fr 1fr;margin:6px 0 2px}.uchips.sm .uchip{min-width:0;padding:8px 10px}.uchips.sm .uchip span{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .linkrow{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 0 12px;color:var(--accent);font-size:15px;font-weight:700;cursor:pointer}
-.moreadd{display:grid;gap:10px}.moreadd .ma{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}.moreadd .ma b{font-size:18px}.moreadd .ma small{font-size:14px;color:var(--muted)}
+.moreadd{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}.moreadd .ma{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px 10px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;min-height:132px}.moreadd .ma:active{background:var(--accent-soft);border-color:var(--accent)}.moreadd .ma-i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent);margin-bottom:4px}.moreadd .ma b{font-size:17px;line-height:1.2}.moreadd .ma small{font-size:14px;color:var(--muted);line-height:1.3}
 .pcheck{border:2px solid var(--accent)}.pcheck .pc-h{font-size:18px;line-height:1.4;margin:6px 0 0}
 .updbar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}.updbar b{font-weight:800}
 .balline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 0 6px}
@@ -2649,12 +2649,12 @@ document.addEventListener("click",async e=>{
   else if(a==="addSaved")savedSheet();
   else if(a==="scan"){closeSheet();scanSheet()}
   else if(a==="moreAdd"){openSheet(`<div class="head"><h3>More ways to add</h3><button class="iconbtn" data-x aria-label="Close">✕</button></div>
-    <div class="moreadd">
-      <button type="button" class="ma" data-act="scan"><b>▥ Scan a barcode</b><small>Packaged food, looked up automatically</small></button>
-      <button type="button" class="ma" data-act="photo"><b>📷 Photo of your meal</b><small>The Coach estimates it from the picture</small></button>
-      <button type="button" class="ma" data-act="labelPick"><b>🏷 Nutrition label</b><small>Read the numbers off a label photo</small></button>
-      <button type="button" class="ma" data-act="buildMeal"><b>🥣 Build from ingredients</b><small>Weigh it out item by item</small></button>
-    </div>`)}
+    <div class="moreadd">${[
+      ["scan","Scan barcode","Packaged food",'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M17 8v8"/>'],
+      ["photo","Meal photo","Coach estimates it",'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
+      ["labelPick","Nutrition label","Reads the numbers",'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/>'],
+      ["buildMeal","Ingredients","Build it item by item",'<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/>']
+    ].map(([a,t,sub,ic])=>`<button type="button" class="ma" data-act="${a}"><span class="ma-i"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><b>${t}</b><small>${sub}</small></button>`).join("")}</div>`)}
   else if(a==="labelPick"){closeSheet();const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=e=>{const f=e.target.files[0];if(f)labelSheet(f,"log")};i.click()}
   else if(a==="buildMeal"){closeSheet();mealBuilder({name:""})}
   else if(a==="wRange"){try{localStorage.setItem("tf-wrange",b.dataset.r)}catch{}render()}
@@ -2770,7 +2770,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("pointerup",e=>{if(st&&e.pointerId===st.id)end()});document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id)end()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-20b"; /* bump on every change so phones reload */
+const BUILD="2026-12-20c"; /* bump on every change so phones reload */
 /* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
    switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
    The plain address is also refetched past the cache, so the next launch opens the new version directly. */
