@@ -262,7 +262,7 @@ async function open(browser, port, files, hash = "#today") {
 
     /* ===== Scenario C: iPhone Duo inner screen, landscape ===== */
     {
-      const ctx = await browser.newContext({ ...devices["iPhone 13"], viewport: { width: 920, height: 650 }, timezoneId: "America/Vancouver" });
+      const ctx = await browser.newContext({ ...devices["iPhone 13"], viewport: { width: 920, height: 650 }, screen: { width: 920, height: 650 }, timezoneId: "America/Vancouver" });
       await ctx.clock.install({ time: new Date(NOW) });
       await ctx.addInitScript(() => { localStorage.setItem("tf-github", JSON.stringify({ repo: "test/data", token: "test" })); });
       const p2 = await ctx.newPage(); const e2 = []; p2.on("pageerror", e => e2.push(e.message));
@@ -284,9 +284,34 @@ async function open(browser, port, files, hash = "#today") {
       const al = await p2.evaluate(() => { const c = document.querySelector("#composer").getBoundingClientRect(), l = document.querySelector("#chatLog").getBoundingClientRect(); return { pin: document.querySelector("#composer").classList.contains("pin"), dl: Math.round(Math.abs(c.left + 18 - l.left)), w: Math.round(c.width), cl: Math.round(c.left), ll: Math.round(l.left) }; });
       check("Duo landscape: pinned message box lines up with the chat", al.pin && al.dl < 30, al);
       check("No script errors (Duo landscape)", e2.length === 0, e2);
-      await p2.setViewportSize({ width: 678, height: 936 }); await p2.evaluate(() => { document.activeElement?.blur(); location.hash = "#today"; }); await p2.waitForTimeout(600);
+      await ctx.close();
+    }
+    /* ===== Scenario C2: iPhone Duo inner screen, portrait (and with the keyboard up, which shrinks the visible area) ===== */
+    {
+      const ctx = await browser.newContext({ ...devices["iPhone 13"], viewport: { width: 678, height: 936 }, screen: { width: 678, height: 936 }, timezoneId: "America/Vancouver" });
+      await ctx.clock.install({ time: new Date(NOW) });
+      await ctx.addInitScript(() => { localStorage.setItem("tf-github", JSON.stringify({ repo: "test/data", token: "test" })); });
+      const p2 = await ctx.newPage(); const e2 = []; p2.on("pageerror", e => e2.push(e.message)); p2.on("console", m => { if (m.text().startsWith("DBG")) console.log(m.text()) });
+      const fc = fixture();
+      await p2.route("https://api.github.com/**", r => { const m = new URL(r.request().url()).pathname.match(/contents\/(.*)$/); const key = m ? decodeURIComponent(m[1]).replace(/\/$/, "") : "";
+        if (r.request().method() !== "GET") return r.fulfill({ json: { content: { sha: "n" } } });
+        if (!m) return r.fulfill({ json: { private: true, permissions: { push: true } } });
+        if (key === "inbox") return r.fulfill({ json: [] });
+        const f = fc[key]; if (f == null) return r.fulfill({ status: 404, json: {} });
+        return r.fulfill({ json: { sha: "s", content: Buffer.from(typeof f === "string" ? f : JSON.stringify(f)).toString("base64") } }); });
+      await p2.goto(`http://localhost:${port}/index.html#today`);
+      await p2.waitForFunction(() => typeof lastLoad !== "undefined" && lastLoad > 0, null, { timeout: 15000 }); await p2.waitForTimeout(800);
       const pw = await p2.evaluate(() => { const c = document.querySelector("#main .card").getBoundingClientRect(); return { w: Math.round(c.width), vw: innerWidth }; });
       check("Duo portrait: cards use the full width", pw.w >= pw.vw - 60, pw);
+      await p2.evaluate(() => { location.hash = "#coach"; }); await p2.waitForTimeout(400);
+      // On a real iPhone the screen and its orientation don't change when the keyboard opens; pin them, then shrink the visible area like the keyboard does.
+      await p2.evaluate(() => { Object.defineProperty(screen, "width", { get: () => 678 }); Object.defineProperty(screen, "height", { get: () => 936 });
+        try { Object.defineProperty(screen.orientation, "type", { get: () => "portrait-primary" }); } catch {} Object.defineProperty(window, "orientation", { get: () => 0 }); });
+      await p2.setViewportSize({ width: 678, height: 420 });   // keyboard up: the visible area becomes wider than tall
+      await p2.focus("#chatIn").catch(() => {}); await p2.waitForTimeout(500);
+      const kb = await p2.evaluate(() => { const c = document.querySelector("#composer").getBoundingClientRect(); return { land: document.body.classList.contains("land"), left: Math.round(c.left), right: Math.round(c.right), vw: innerWidth }; });
+      check("Duo portrait with keyboard: layout stays portrait, message box fits the screen", !kb.land && kb.left >= 0 && kb.right <= kb.vw + 1, kb);
+      check("No script errors (Duo portrait)", e2.length === 0, e2);
       await ctx.close();
     }
 
