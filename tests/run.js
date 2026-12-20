@@ -283,6 +283,10 @@ async function open(browser, port, files, hash = "#today") {
       await p2.focus("#chatIn").catch(() => {}); await p2.waitForTimeout(500);
       const al = await p2.evaluate(() => { const c = document.querySelector("#composer").getBoundingClientRect(), l = document.querySelector("#chatLog").getBoundingClientRect(); return { pin: document.querySelector("#composer").classList.contains("pin"), dl: Math.round(Math.abs(c.left + 18 - l.left)), w: Math.round(c.width), cl: Math.round(c.left), ll: Math.round(l.left) }; });
       check("Duo landscape: pinned message box lines up with the chat", al.pin && al.dl < 30, al);
+      { await p2.setViewportSize({ width: 1150, height: 790 }); await p2.evaluate(() => { location.hash = "#today"; }); await p2.waitForTimeout(600);
+        const wl = await p2.evaluate(() => ({ wide: document.body.classList.contains("wide"), land: document.body.classList.contains("land"), chatPane: !!document.querySelector(".wide-chat, #sideChat, aside.chat") && getComputedStyle(document.querySelector(".wide-chat, #sideChat, aside.chat")).display !== "none", rail: getComputedStyle(document.querySelector(".tabs")).width }));
+        check("Wider Duo landscape (touch): no chat-on-every-screen, tab rail kept", !wl.wide && wl.land && !wl.chatPane, wl);
+        await p2.setViewportSize({ width: 920, height: 650 }); await p2.waitForTimeout(300); }
       check("No script errors (Duo landscape)", e2.length === 0, e2);
       await ctx.close();
     }

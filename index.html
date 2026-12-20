@@ -1838,7 +1838,10 @@ function vTrends(){
 /* ---------- render ---------- */
 function refresh(){render()}
 const WIDE_MQ=matchMedia("(min-width:1100px)");
-const isWide=()=>WIDE_MQ.matches&&!!cfg;
+/* The three-pane layout (sidebar, page, Coach chat alongside) is for computers. Touch screens, like the open iPhone Duo in
+   landscape, keep the phone-style layout with the tab rail and Coach as its own tab, even when they're as wide. */
+const TOUCH_MQ=matchMedia("(pointer:coarse)");
+const isWide=()=>WIDE_MQ.matches&&!TOUCH_MQ.matches&&!!cfg;
 /* Layout mode from the window size. The keyboard shrinks the visible height, which used to flip a portrait Duo into the
    landscape layout, so while a text field has focus and the width hasn't changed, keep the current layout. (Turning the
    phone changes the width, so that still switches.) Screen size isn't used: some foldables report the other display. */
@@ -1846,14 +1849,14 @@ let _lmW=0;
 function layoutMode(){const W=innerWidth,H=innerHeight,ae=document.activeElement;
   const typing=ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.isContentEditable);
   if(typing&&W===_lmW&&_lmW)return;_lmW=W;
-  const land=W>H&&(H<=520||(W>=760&&W<=1099&&H<=900)),pwide=H>=W&&W>=580&&W<=1099;
+  const touch=TOUCH_MQ.matches;const land=W>H&&(H<=520||(W>=760&&W<=(touch?1500:1099)&&H<=(touch?1000:900))),pwide=H>=W&&W>=580&&W<=1099;
   document.body.classList.toggle("land",land);document.body.classList.toggle("pwide",pwide)}
 addEventListener("resize",()=>layoutMode());addEventListener("orientationchange",()=>setTimeout(layoutMode,150));
 document.addEventListener("focusout",()=>setTimeout(layoutMode,400));
 document.addEventListener("DOMContentLoaded",layoutMode);if(document.body)layoutMode();
 function syncWide(){const w=isWide();const was=document.body.classList.contains("wide");document.body.classList.toggle("wide",w);
   if(w!==was){const pane=$("#coachPane"),main=$("#main");if(w){main.innerHTML="";if(view==="coach"){view="today";history.replaceState(null,"",location.pathname+location.search+"#today")}}else{pane.innerHTML=""}}}
-WIDE_MQ.addEventListener?.("change",()=>{syncWide();render()});
+WIDE_MQ.addEventListener?.("change",()=>{syncWide();render()});TOUCH_MQ.addEventListener?.("change",()=>{syncWide();render()});
 function bindDrop(el){if(el._drop)return;el._drop=1;
   el.addEventListener("dragover",e=>{if([...(e.dataTransfer?.types||[])].includes("Files")){e.preventDefault();el.classList.add("drag")}});
   el.addEventListener("dragleave",e=>{if(e.target===el)el.classList.remove("drag")});
@@ -2770,7 +2773,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("pointerup",e=>{if(st&&e.pointerId===st.id)end()});document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id)end()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-20c"; /* bump on every change so phones reload */
+const BUILD="2026-12-20d"; /* bump on every change so phones reload */
 /* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
    switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
    The plain address is also refetched past the cache, so the next launch opens the new version directly. */
