@@ -30,7 +30,7 @@ html,body{overscroll-behavior-y:none}body{margin:0}img{max-width:100%}[hidden]{d
   --bad:#ff6b6b; --bad-soft:rgba(255,107,107,.14);
   --cool:#7fa8c9; --cool-soft:rgba(127,168,201,.15);
   --t-str:#ff6a3d; --t-run:#f2b84b; --t-mob:#8fa1b4; --t-cross:#3ecf9a;
-  --s-deep:#6d6af0; --s-core:#4f9be8; --s-rem:#c39af5; --s-awake:#f2b84b;
+  --s-deep:#6d6af0; --s-core:#4f9be8; --s-rem:#c39af5; --s-awake:#f2b84b; --s-nap:#3cc4a4;
   --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
   --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
@@ -47,7 +47,7 @@ html,body{overscroll-behavior-y:none}body{margin:0}img{max-width:100%}[hidden]{d
   --bad:#c83434; --bad-soft:rgba(200,52,52,.10);
   --cool:#2f5f82; --cool-soft:rgba(47,95,130,.11);
   --t-str:#dc4a18; --t-run:#c58a12; --t-mob:#6c7f93; --t-cross:#0f8f63;
-  --s-deep:#3f37b5; --s-core:#2f74c0; --s-rem:#8a55d6; --s-awake:#b8770c;
+  --s-deep:#3f37b5; --s-core:#2f74c0; --s-rem:#8a55d6; --s-awake:#b8770c; --s-nap:#13866d;
   color-scheme:light;
 }}
 :root[data-theme="light"]{
@@ -60,7 +60,7 @@ html,body{overscroll-behavior-y:none}body{margin:0}img{max-width:100%}[hidden]{d
   --bad:#c83434; --bad-soft:rgba(200,52,52,.10);
   --cool:#2f5f82; --cool-soft:rgba(47,95,130,.11);
   --t-str:#dc4a18; --t-run:#c58a12; --t-mob:#6c7f93; --t-cross:#0f8f63;
-  --s-deep:#3f37b5; --s-core:#2f74c0; --s-rem:#8a55d6; --s-awake:#b8770c;
+  --s-deep:#3f37b5; --s-core:#2f74c0; --s-rem:#8a55d6; --s-awake:#b8770c; --s-nap:#13866d;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -582,6 +582,7 @@ body.wide .rxbar .rx{flex:none;min-width:58px}
 .rxq{display:flex;gap:6px;margin:6px 0 2px 4px}.rxq button{border:1px solid var(--line);background:var(--surface);border-radius:999px;font-size:20px;line-height:1;padding:7px 10px;min-width:44px;min-height:40px;cursor:pointer}.rxq button:active{transform:scale(.92);background:var(--accent-soft)}
 .vlist{display:flex;flex-direction:column;gap:8px}.vrow{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--surface-2)}.vrow.on{border-color:var(--accent);background:var(--accent-soft)}.vplay{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:16px;font-weight:800;cursor:pointer}.vpick{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--fg);font:inherit;cursor:pointer;padding:2px 0;display:flex;flex-direction:column;gap:2px}.vpick b{font-size:17px}.vpick span{font-size:14px;color:var(--muted)}.vchk{color:var(--accent);font-weight:800;font-size:20px}
 .fxp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;padding:9px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);font:inherit;font-weight:700;font-size:15px;border:1.5px solid var(--line);cursor:pointer;line-height:1.1}
+.nap-line{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:2px 0 4px}.nap-line i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .fxp i{font-style:normal;font-size:12px;font-weight:700;opacity:.8}
 .fxp[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
@@ -938,6 +939,8 @@ function voicePickerHTML(){const cur=S().coachVoice||DEFAULT_VOICE;return`<label
    or Saturday was picked, Saturday is the sleep-in and Sunday goes back to the normal goal. */
 function sleepInDay(d){const w=dow(d);if(w!==0&&w!==6)return null;const sat=w===6?d:addDays(d,-1),sun=addDays(sat,1);
   const pk=(S().sleepInPick||{})[sun];if(pk===sat||pk===sun)return pk;return (healthOn(sat)?.sleepMin||0)>=420?sat:sun}
+/* Sleep for the day = last night + any naps that day. Naps pay back some of a short night, so they count toward the goal. */
+const slTot=h=>(h?.sleepMin||0)+(h?.napMin||0);
 function sleepTarget(d){const s=S();return Math.round(60*(sleepInDay(d)===d?(+s.sleepTargetSun||7.5):(+s.sleepTarget||6)))}
 function sleepInPickHTML(){const t=todayStr(),w=dow(t);const sat=w===6?t:w===0?addDays(t,-1):addDays(t,6-w),sun=addDays(sat,1);const pk=(S().sleepInPick||{})[sun]||"",cur=sleepInDay(sat);
   return`<div class="f"><label for="sSlpIn">Sleep-in this weekend (${short(sat)}–${short(sun)})</label><select id="sSlpIn" data-sun="${sun}"><option value="" ${!pk?"selected":""}>Automatic (now ${cur===sat?"Saturday":"Sunday"})</option><option value="${sat}" ${pk===sat?"selected":""}>Saturday</option><option value="${sun}" ${pk===sun?"selected":""}>Sunday</option></select><span class="hint">Automatic: Saturday if you sleep 7h+ that night, otherwise Sunday. The other day goes back to your normal goal.</span></div>`}
@@ -1031,7 +1034,7 @@ const r50=x=>Math.round(x/50)*50;
 /* Morning readiness: last night's sleep vs target, the 3-night average, and the last 3 days of training load
    against the usual 3-day load over the 4 weeks before. Gives one call: push, as planned, or easy. */
 function readiness(d){const tgt=sleepTarget(d),sl=healthOn(d)?.sleepMin??null;
-  const nights=[0,1,2].map(i=>healthOn(addDays(d,-i))?.sleepMin).filter(v=>v>0);const avg=nights.length>=2?nights.reduce((a,b)=>a+b,0)/nights.length:null;
+  const nights=[0,1,2].map(i=>{const h=healthOn(addDays(d,-i));return h?.sleepMin?(i?slTot(h):h.sleepMin):0}).filter(v=>v>0);const avg=nights.length>=2?nights.reduce((a,b)=>a+b,0)/nights.length:null;
   let acute=0;for(let i=1;i<=3;i++)acute+=dayLoad(addDays(d,-i));let chron=0,cd=0;for(let i=4;i<=31;i++){const x=addDays(d,-i);chron+=dayLoad(x);cd++}
   const usual=chron>0?chron/cd*3:null,ratio=usual?acute/usual:null;const y=addDays(d,-1);
   const yHard=dayLoad(y)>=120||workoutsOn(y).filter(isTrain).some(w=>+w.avgHr&&hrZone(+w.avgHr,w.type)>=4&&+w.minutes>=20);
@@ -1151,9 +1154,10 @@ function overnightCard(d){
     <div class="on-stats"><div><div class="l">Last night</div><div class="v">${hmF(ln.mins)}</div><div class="s">last food → first food</div></div>
     <div><div class="l">7-night average</div><div class="v">${hmF(avg)}</div><div class="s">overnight stretch</div></div>
     <div><div class="l">Clean nights</div><div class="v">${judged.length?`${cleanN} <span>of</span> ${judged.length}`:"—"}</div><div class="s">flex nights not counted</div></div></div>
-    ${(()=>{const h=healthOn(d);if(!h?.sleepMin)return"";const tg=sleepTarget(d),ok=h.sleepMin>=tg;
-      return`<div class="slp"><div class="slp-h"><div><div class="l">Sleep</div><div class="v">${hmF(h.sleepMin)}</div></div><span class="pill ${ok?"good":"warn"}">${ok?"Target met":shortHM(tg-h.sleepMin)+" short"} · ${goalT(tg)} goal</span></div>
-      <div class="small muted">${h.bed?`${fmtT(h.bed)} to ${fmtT(h.wake)}`:""}${h.stages?.deep?` · deep ${shortHM(h.stages.deep)} · REM ${shortHM(h.stages.rem)} · core ${shortHM(h.stages.core)}`:""}${h.napMin?` · nap ${shortHM(h.napMin)}`:""}</div>
+    ${(()=>{const h=healthOn(d);if(!h?.sleepMin)return"";const tg=sleepTarget(d),tot=slTot(h),ok=tot>=tg;
+      return`<div class="slp"><div class="slp-h"><div><div class="l">Sleep${h.napMin?" with nap":""}</div><div class="v">${hmF(tot)}</div></div><span class="pill ${ok?"good":"warn"}">${ok?"Target met":shortHM(tg-tot)+" short"} · ${goalT(tg)} goal</span></div>
+      ${h.napMin?`<div class="nap-line"><span><i style="background:var(--s-core)"></i>Night <b>${shortHM(h.sleepMin)}</b></span><span><i style="background:var(--s-nap)"></i>Nap <b>${shortHM(h.napMin)}</b>${(h.naps||[]).length?` · ${h.naps.map(n=>`${fmtT(n.bed)} to ${fmtT(n.wake)}`).join(", ")}`:""}</span></div>`:""}
+      <div class="small muted">${h.bed?`Night ${fmtT(h.bed)} to ${fmtT(h.wake)}`:""}${h.stages?.deep?` · deep ${shortHM(h.stages.deep)} · REM ${shortHM(h.stages.rem)} · core ${shortHM(h.stages.core)}`:""}</div>
       ${sleepBar(h)}${h.tl?.length?sleepLegend():""}</div>`})()}
     ${ln.last||ln.first?`<div class="on-line">${ln.last?"Last meal "+fmtT(ln.last):""}${ln.last&&ln.first?" · ":""}${ln.first?"First meal "+fmtT(ln.first):""}</div>`:""}
     <div class="on-chart">${bars}</div>
@@ -1190,7 +1194,7 @@ function recordsCard(){let rc;try{rc=records()}catch{return""}let seen={};try{se
   return`<section class="card recs"><div class="eyebrow">🏆 New record${f.length>1?"s":""}</div>${f.map(x=>`<div class="rec"><span class="ri">${x.icon}</span><span>${x.text}</span></div>`).join("")}<button type="button" class="btn sm ghost" data-act="recSeen" data-k="${esc(f.map(x=>x.key).join("|"))}" style="margin-top:8px">Nice 🙌</button></section>`}
 function recordsLine(){let rc;try{rc=records()}catch{return""}const s=S();
   return`${(()=>{const r=(S().notCounted||[]).filter(x=>x.to>=addDays(todayStr(),-35));return r.length?r.map(x=>`NOT COUNTED ${x.from} to ${x.to}${x.label?" ("+x.label+")":""}: these days stay in the log but are left out of scores, week-over-week comparisons, averages and patterns (weight and sleep still count). Don't grade, compare or bring up food from them unless he asks; compare with the last counted week instead.\n`).join(""):""})()}${recoveryLine()}TRAINING BLOCK: ${(()=>{const b=blockInfo(todayStr());return b?`${b.label}. ${b.light?"This is the lighter week: same sessions, about a third less volume (shorter classes or fewer sets, easier intervals, no maxing). If they ask about pushing harder, remind them once that easing off this week is the plan, and that next week starts a new build.":"Build week: progress gradually (a little more weight, reps or interval time than last week); week "+(b.len)+" is the lighter week."}`:"not set up"})()}
-SLEEP (Apple Watch): ${(()=>{const t=todayStr();const L=[0,1,2,3,4,5,6].map(i=>addDays(t,-i)).map(d=>[d,healthOn(d)]).filter(([,h])=>h?.sleepMin);if(!L.length)return"no data yet";const a=L.reduce((x,[,h])=>x+h.sleepMin,0)/L.length;return`last 7 nights avg ${fmtHM(Math.round(a))}, ${L.filter(([d,h])=>h.sleepMin>=sleepTarget(d)).length} of ${L.length} at goal (goal ${fmtHM(sleepTarget(t))} tonight; 6h most nights, 7.5h on the weekend sleep-in: Saturday if Saturday night was 7h+, otherwise Sunday; this weekend it is ${(()=>{const w=dow(t);const sat=w===6?t:w===0?addDays(t,-1):addDays(t,6-w);return DOW[dow(sleepInDay(sat))]})()}). Mention sleep only when it bears on training, recovery or food, or when asked.`})()}
+SLEEP (Apple Watch): ${(()=>{const t=todayStr();const L=[0,1,2,3,4,5,6].map(i=>addDays(t,-i)).map(d=>[d,healthOn(d)]).filter(([,h])=>h?.sleepMin);if(!L.length)return"no data yet";const a=L.reduce((x,[,h])=>x+slTot(h),0)/L.length;return`last 7 days avg ${fmtHM(Math.round(a))} including naps, ${L.filter(([d,h])=>slTot(h)>=sleepTarget(d)).length} of ${L.length} at goal (goal ${fmtHM(sleepTarget(t))} tonight; 6h most nights, 7.5h on the weekend sleep-in: Saturday if Saturday night was 7h+, otherwise Sunday; this weekend it is ${(()=>{const w=dow(t);const sat=w===6?t:w===0?addDays(t,-1):addDays(t,6-w);return DOW[dow(sleepInDay(sat))]})()}). Mention sleep only when it bears on training, recovery or food, or when asked.`})()}
 RECORDS: biggest strength session ${rc.vol?n0(rc.vol.value)+" lb ("+rc.vol.name+", "+rc.vol.date+")":"none yet"}; longest run ${rc.longRun?n1(rc.longRun.value)+" km ("+rc.longRun.date+")":"none yet"}; clean-night streak now ${rc.clean.cur} (best ${rc.clean.best}); ${s.proteinMin} g+ protein streak now ${rc.protein.cur} (best ${rc.protein.best}).${rc.fresh.length?" NEW IN THE LAST 2 DAYS (celebrate each once, in one specific line, unless you already did in the recent chat): "+rc.fresh.map(x=>x.text.replace(/<[^>]+>/g,"")).join("; ")+".":""}\n`}
 function challengeStatus(){const ch=kickoff?.challenge;if(!ch||!Array.isArray(ch.days)||!ch.days.length)return null;const t=todayStr(),s=S();
   if(!kickoff.date||addDays(kickoff.date,7)<=t||kickoff.date>t)return null;
@@ -1200,7 +1204,7 @@ function challengeStatus(){const ch=kickoff?.challenge;if(!ch||!Array.isArray(ch
     case"kitchen":{const ms=mealsOn(d);return{v:ms.length?fmtT(ms[ms.length-1].time):"—",ok:ms.length>0&&!ms.some(isLate),u:""}}
     case"session":{const x=sessionState(d);return{v:x.label,ok:x.st==="done",u:""}}
     case"water":{const w=waterOn(d);return{v:w,ok:w>=(min||s.waterMl),u:"ml"}}
-    case"sleep":{const h=healthOn(addDays(d,1));const goal=min||sleepTarget(addDays(d,1));return{v:h?.sleepMin?fmtHM(h.sleepMin):"—",ok:!!h?.sleepMin&&h.sleepMin>=goal,u:"",pending:!h?.sleepMin}}
+    case"sleep":{const h=healthOn(addDays(d,1));const goal=min||sleepTarget(addDays(d,1));return{v:h?.sleepMin?fmtHM(slTot(h)):"—",ok:!!h?.sleepMin&&slTot(h)>=goal,u:"",pending:!h?.sleepMin}}
     case"bedtime":{const h=healthOn(addDays(d,1));const by=ch.by||"22:00";const m=x=>{const[a,b]=x.split(":").map(Number);return(a<12?a+24:a)*60+b};return{v:h?.bed?fmtT(h.bed):"—",ok:!!h?.bed&&m(h.bed)<=m(by),u:"",pending:!h?.bed}}
     default:return{v:"",ok:false,u:""}}};
   const night=ch.metric==="sleep"||ch.metric==="bedtime";
@@ -1681,25 +1685,25 @@ function monthCard(){
 function sleepTrendCard(){const t=todayStr();const days=[];for(let i=13;i>=0;i--)days.push(addDays(t,-i));
   const hs=days.map(d=>healthOn(d));const n=hs.filter(h=>h?.sleepMin).length;
   if(!n)return`<section class="card"><div class="eyebrow">Recovery</div><h2>Sleep</h2><p class="sub">No sleep synced yet. Your Sleep Sync shortcut fills this in each morning.</p></section>`;
-  const W=340,H=170,top=16,bot=34,left=30,iw=W-left-4,ih=H-top-bot,mx=Math.max(9*60,...hs.map(h=>h?.sleepMin||0))+30;const y=m=>top+ih-m/mx*ih,bw=iw/14;
+  const W=340,H=170,top=16,bot=34,left=30,iw=W-left-4,ih=H-top-bot,mx=Math.max(9*60,...hs.map(h=>slTot(h)))+30;const y=m=>top+ih-m/mx*ih,bw=iw/14;
   let g="";for(const hh of[0,4,6,8]){const m=hh*60;if(m>mx)continue;g+=`<line class="grid" x1="${left}" x2="${W-4}" y1="${y(m)}" y2="${y(m)}"/><text x="${left-5}" y="${y(m)+4}" text-anchor="end">${hh}h</text>`}
   let lbl="";/* value labels go on top of the goal line, so they stay readable */
   days.forEach((d,i)=>{const h=hs[i],x=left+i*bw+bw*.16,w=bw*.68,cx=x+w/2,tg=sleepTarget(d);
-    if(h?.sleepMin){const st=h.stages||{};const known=(st.deep||0)+(st.rem||0)+(st.core||0);const parts=known?[["var(--s-deep)",st.deep],["var(--s-core)",st.core+Math.max(0,h.sleepMin-known)],["var(--s-rem)",st.rem]]:[["var(--s-core)",h.sleepMin]];
+    if(h?.sleepMin){const st=h.stages||{};const known=(st.deep||0)+(st.rem||0)+(st.core||0);const parts=known?[["var(--s-deep)",st.deep],["var(--s-core)",st.core+Math.max(0,h.sleepMin-known)],["var(--s-rem)",st.rem]]:[["var(--s-core)",h.sleepMin]];if(h.napMin)parts.push(["var(--s-nap)",h.napMin]);
       let yy=y(0);for(const [c,m] of parts){if(!m)continue;const hh=m/mx*ih;yy-=hh;g+=`<rect data-col="${i}" x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" fill="${c}"/>`}
-      const ok=h.sleepMin>=tg;lbl+=`<text x="${cx}" y="${yy-4}" text-anchor="middle" class="halo" style="font-size:${Math.min(12,bw*.8/1.8).toFixed(1)}px;font-weight:700;fill:${ok?"var(--good)":"var(--fg)"}">${(h.sleepMin/60).toFixed(1).replace(/\.0$/,"")}</text>`}
+      const ok=slTot(h)>=tg;lbl+=`<text x="${cx}" y="${yy-4}" text-anchor="middle" class="halo" style="font-size:${Math.min(12,bw*.8/1.8).toFixed(1)}px;font-weight:700;fill:${ok?"var(--good)":"var(--fg)"}">${(slTot(h)/60).toFixed(1).replace(/\.0$/,"")}</text>`}
     g+=`<line ${h?.sleepMin?"":'opacity=".35" '}x1="${x-1}" x2="${x+w+1}" y1="${y(tg)}" y2="${y(tg)}" stroke="var(--fg)" stroke-width="1.6" stroke-dasharray="3 2" opacity=".7"/>`;
-    {const st=h?.stages||{};const tip=h?.sleepMin?`${longD(d)}: ${fmtHM(h.sleepMin)} asleep (goal ${fmtHM(tg)})${h.bed?` · ${fmtT(h.bed)} to ${fmtT(h.wake)}`:""}${st.deep?` · deep ${fmtHM(st.deep)}, REM ${fmtHM(st.rem||0)}`:""}`:`${longD(d)}: no sleep synced`;
+    {const st=h?.stages||{};const tip=h?.sleepMin?`${longD(d)}: ${fmtHM(slTot(h))} asleep${h.napMin?` (night ${fmtHM(h.sleepMin)} + nap ${fmtHM(h.napMin)})`:""}, goal ${fmtHM(tg)}${h.bed?` · ${fmtT(h.bed)} to ${fmtT(h.wake)}`:""}${st.deep?` · deep ${fmtHM(st.deep)}, REM ${fmtHM(st.rem||0)}`:""}`:`${longD(d)}: no sleep synced`;
       g+=`<rect class="hit" data-col="${i}" data-tip="${esc(tip)}" x="${left+i*bw}" y="${top}" width="${bw}" height="${ih+bot-4}" fill="transparent"/>`}
     const dd=parse(d),pm=i?parse(days[i-1]).getMonth():-1;g+=`<text x="${cx}" y="${H-17}" text-anchor="middle" style="font-size:12px;font-weight:700;fill:${d===t?"var(--accent)":"var(--fg)"}">${dd.getDate()}</text>`;
     if(dd.getMonth()!==pm)g+=`<text x="${cx}" y="${H-4}" text-anchor="middle" style="font-size:12px">${MON[dd.getMonth()]}</text>`});
-  const last7=days.slice(-7).map(d=>[d,healthOn(d)]).filter(([,h])=>h?.sleepMin);const avg=last7.length?last7.reduce((a,[,h])=>a+h.sleepMin,0)/last7.length:null;
-  const met=last7.filter(([d,h])=>h.sleepMin>=sleepTarget(d)).length;
+  const last7=days.slice(-7).map(d=>[d,healthOn(d)]).filter(([,h])=>h?.sleepMin);const avg=last7.length?last7.reduce((a,[,h])=>a+slTot(h),0)/last7.length:null;
+  const met=last7.filter(([d,h])=>slTot(h)>=sleepTarget(d)).length;
   const beds=last7.map(([,h])=>h.bed).filter(Boolean).map(b=>{const[hh,mm]=b.split(":").map(Number);return(hh<12?hh+24:hh)*60+mm});
   const bf=m=>fmtT(pad(Math.floor(m/60)%24)+":"+pad(m%60));
   return`<section class="card"><div class="eyebrow">Recovery</div><h2>Sleep, last 14 nights</h2>
-  <p class="sub">${avg!=null?`Last 7: average <b>${fmtHM(Math.round(avg))}</b>, ${met} of ${last7.length} nights at target${beds.length>1?`, asleep between ${bf(Math.min(...beds))} and ${bf(Math.max(...beds))}`:""}.`:""} Dashed line is the goal: ${goalT(sleepTarget("2026-11-16"))} most nights, ${goalT(sleepTarget("2026-11-15"))} into Sunday.</p>
-  <svg class="chart ia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sleep per night, last 14 nights">${g}${lbl}</svg>${sleepLegend().replace(/<span><i style="background:var\(--s-awake\)"><\/i>Awake<\/span>/,"")}</section>`}
+  <p class="sub">${avg!=null?`Last 7: average <b>${fmtHM(Math.round(avg))}</b>, ${met} of ${last7.length} nights at target${beds.length>1?`, asleep between ${bf(Math.min(...beds))} and ${bf(Math.max(...beds))}`:""}.`:""} Dashed line is the goal: ${goalT(sleepTarget("2026-11-16"))} most nights, ${goalT(sleepTarget("2026-11-15"))} into Sunday. Naps count toward the day and sit on top in green.</p>
+  <svg class="chart ia" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sleep per night, last 14 nights">${g}${lbl}</svg>${sleepLegend().replace(/<span><i style="background:var\(--s-awake\)"><\/i>Awake<\/span>/,'<span><i style="background:var(--s-nap)"></i>Nap</span>')}</section>`}
 const MORE_OPEN=new Set();
 document.addEventListener("toggle",e=>{const d=e.target;if(d?.dataset?.more){if(d.open)MORE_OPEN.add(d.dataset.more);else MORE_OPEN.delete(d.dataset.more)}},true);
 function moreSec(id,title,sub,html){if(!html||!String(html).trim())return"";return`<details class="more" data-more="${id}" ${MORE_OPEN.has(id)?"open":""}><summary><span><b>${esc(title)}</b><small>${esc(sub)}</small></span><i aria-hidden="true">›</i></summary><div class="more-b">${html}</div></details>`}
@@ -2628,7 +2632,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-19b"; /* bump on every change so phones reload */
+const BUILD="2026-12-19c"; /* bump on every change so phones reload */
 async function checkBuild(){try{const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const BUILD="([^"]+)"/);
   if(m&&m[1]!==BUILD){const u=new URL(location.href);if(u.searchParams.get("v")!==m[1]){u.searchParams.set("v",m[1]);location.replace(u.toString())}}}catch{}}
 checkBuild();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
