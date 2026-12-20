@@ -593,6 +593,13 @@ body.wide .rxbar .rx{flex:none;min-width:58px}
 .updbar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 20px;font-size:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}.updbar b{font-weight:800}
 .balline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:2px 0 6px}
 .mixc{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.mix-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.mixo{border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:9px 14px;font-size:15px;font-weight:700;cursor:pointer}.mixo.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.usual-list .item.usual{align-items:center}
+.dhandle{touch-action:none;cursor:grab;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:4px;width:36px;margin:-6px 4px -6px -6px;padding:0 8px;background:none;border:0;border-radius:10px}
+.dhandle span{display:block;height:3px;border-radius:2px;background:var(--muted)}
+.dhandle:active{background:var(--accent-soft)}
+.item.usual.dragging{position:relative;z-index:5;background:var(--surface);box-shadow:0 10px 28px rgba(0,0,0,.25);border-radius:14px;transition:none}
+.item.usual.dragging .dhandle{cursor:grabbing}
+body.dragging-usual{user-select:none;-webkit-user-select:none}
 .nap-line{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:2px 0 4px}.nap-line i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .fxp i{font-style:normal;font-size:12px;font-weight:700;opacity:.8}
 .fxp[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -1522,9 +1529,9 @@ function vFood(){
     <div class="row addrow" style="gap:8px;margin-top:12px"><button class="btn" style="flex:2 1 0;min-width:0" data-act="addMeal">＋ Add meal</button><button class="btn line" style="flex:1 1 0;min-width:0;white-space:nowrap" data-act="moreAdd" aria-label="More ways to add">More ▾</button></div>
     <div class="list" style="margin-top:8px">${ms.length?ms.slice().reverse().map(mItem).join(""):`<div class="empty">Nothing logged for this day. Tap <b>Add meal</b>, log a usual below, or tell the Coach what you ate.</div>`}</div></section>
   ${usualCard()}
-  <section class="card"><div class="head"><div><div class="eyebrow">Saved meals</div><h2>Your usuals, one tap to log</h2><p class="sub">Logs the full meal as stored, at the current time on ${d===todayStr()?"today":short(d)}.</p></div><button class="btn line sm" data-act="addSaved">Add</button></div>
-    <div class="list" style="margin-top:6px">${sv.length?sv.map((m,i)=>`<div class="item" style="grid-template-columns:1fr auto"><div class="n">${esc(m.name)}<div class="m">${esc(m.desc||"")}</div><div class="m num">${n0(m.protein)}g P · ${n0(m.carbs)}g C · ${n0(m.fat)}g F</div>
-      <div class="row" style="margin-top:8px"><button class="btn sm" data-act="logSaved" data-id="${esc(m.id)}">Log meal</button><button class="btn sm ghost" data-act="editSaved" data-id="${esc(m.id)}">Edit</button><button class="btn sm ghost" data-act="moveSaved" data-id="${esc(m.id)}" data-dir="-1" ${i?"":"disabled"} aria-label="Move up">↑</button><button class="btn sm ghost" data-act="moveSaved" data-id="${esc(m.id)}" data-dir="1" ${i<sv.length-1?"":"disabled"} aria-label="Move down">↓</button></div></div>
+  <section class="card"><div class="head"><div><div class="eyebrow">Saved meals</div><h2>Your usuals, one tap to log</h2><p class="sub">Logs the full meal as stored, at the current time on ${d===todayStr()?"today":short(d)}. Hold ≡ and drag to reorder.</p></div><button class="btn line sm" data-act="addSaved">Add</button></div>
+    <div class="list usual-list" style="margin-top:6px">${sv.length?sv.map((m,i)=>`<div class="item usual" data-sid="${esc(m.id)}" style="grid-template-columns:auto 1fr auto"><button type="button" class="dhandle" aria-label="Drag to reorder ${esc(m.name)}" title="Drag to reorder"><span></span><span></span><span></span></button><div class="n">${esc(m.name)}<div class="m">${esc(m.desc||"")}</div><div class="m num">${n0(m.protein)}g P · ${n0(m.carbs)}g C · ${n0(m.fat)}g F</div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" data-act="logSaved" data-id="${esc(m.id)}">Log meal</button><button class="btn sm ghost" data-act="editSaved" data-id="${esc(m.id)}">Edit</button></div></div>
       <div class="k">${n0(m.kcal)}<small>kcal</small></div></div>`).join(""):`<div class="empty">No saved meals yet. Tick “Save as a usual” when you add a meal.</div>`}</div></section>
   </div>`;
 }
@@ -2744,8 +2751,26 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   vv&&vv.addEventListener("resize",update);vv&&vv.addEventListener("scroll",update);
   document.addEventListener("input",e=>{if(e.target.id==="chatIn")update()});
 })();
+/* Drag to reorder usuals: hold the handle and slide. Order saves when you let go. */
+(()=>{let st=null;
+  function end(){if(!st)return;const{el,list}=st;cancelAnimationFrame(st.raf);el.classList.remove("dragging");el.style.transform="";document.body.classList.remove("dragging-usual");
+    const ids=[...list.querySelectorAll(".item.usual")].map(x=>x.dataset.sid);st=null;
+    const changed=ids.map((id,k)=>[id,k]).filter(([id,k])=>col.saved[id]&&col.saved[id].order!==k);if(!changed.length)return;haptic();
+    (async()=>{for(const[id,k]of changed)await store.set("saved",id,{...col.saved[id],order:k});render()})().catch(()=>toast("Couldn't save the new order. Try again."))}
+  function place(y){const{el,list,grab}=st;const others=[...list.querySelectorAll(".item.usual")].filter(x=>x!==el);
+    let before=null;for(const o of others){const r=o.getBoundingClientRect();if(y<r.top+r.height/2){before=o;break}}
+    if(before){if(el.nextElementSibling!==before)list.insertBefore(el,before)}else if(list.lastElementChild!==el)list.appendChild(el);
+    el.style.transform="";const nat=el.getBoundingClientRect().top;el.style.transform=`translateY(${y-grab-nat}px)`}
+  function tick(){if(!st)return;const y=st.y;const edge=90;let v=0;if(y<edge)v=-Math.ceil((edge-y)/6);else if(y>innerHeight-edge-60)v=Math.ceil((y-(innerHeight-edge-60))/6);
+    if(v){scrollBy(0,v);place(y)}st.raf=requestAnimationFrame(tick)}
+  document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".dhandle");if(!h)return;const el=h.closest(".item.usual"),list=el?.parentElement;if(!el||!list)return;
+    e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch{}const r=el.getBoundingClientRect();st={el,list,grab:e.clientY-r.top,y:e.clientY,id:e.pointerId};
+    el.classList.add("dragging");document.body.classList.add("dragging-usual");haptic();st.raf=requestAnimationFrame(tick)});
+  document.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;e.preventDefault();st.y=e.clientY;place(e.clientY)},{passive:false});
+  document.addEventListener("pointerup",e=>{if(st&&e.pointerId===st.id)end()});document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id)end()});
+})();
 /* ---------- boot ---------- */
-const BUILD="2026-12-20a"; /* bump on every change so phones reload */
+const BUILD="2026-12-20b"; /* bump on every change so phones reload */
 /* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
    switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
    The plain address is also refetched past the cache, so the next launch opens the new version directly. */
