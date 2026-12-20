@@ -292,7 +292,8 @@ async function open(browser, port, files, hash = "#today") {
     }
     { // padding shorthand is top RIGHT bottom LEFT: the right value must use the right inset (it was swapped, pushing pop-ups away from the Duo's side camera)
       const src = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-      const bad = [...src.matchAll(/padding:\s*[^;{}]*?/g)].map(m => m[0]).filter(p => { const v = p.replace(/^padding:\s*/, "").match(/(?:max|calc|min)\([^()]*(?:\([^()]*\)[^()]*)*\)|[^\s]+/g) || []; return v.length === 4 && (/inset-left/.test(v[1]) || /inset-right/.test(v[3])); });
+      const split = b => { const v = []; let d = 0, cur = ""; for (const ch of b) { if (ch === "(") d++; if (ch === ")") d--; if (ch === " " && d === 0) { if (cur) v.push(cur); cur = ""; } else cur += ch; } if (cur) v.push(cur); return v; };
+      const bad = [...src.matchAll(/padding:[^;{}]*/g)].map(m => m[0]).filter(p => { const v = split(p.replace(/^padding:\s*/, "")); return v.length === 4 && (/inset-left/.test(v[1]) || /inset-right/.test(v[3])); });
       check("Screen-edge insets sit on the correct sides", bad.length === 0, bad); }
     /* ===== Scenario C2: iPhone Duo inner screen, portrait (and with the keyboard up, which shrinks the visible area) ===== */
     {
