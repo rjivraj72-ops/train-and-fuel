@@ -607,6 +607,8 @@ body.wide .rxbar .rx{flex:none;min-width:58px}
 .item.usual.dragging{position:relative;z-index:5;background:var(--surface);box-shadow:0 10px 28px rgba(0,0,0,.25);border-radius:14px;transition:none}
 .item.usual.dragging .dhandle{cursor:grabbing}
 body.dragging-usual{user-select:none;-webkit-user-select:none}
+.incw{margin-top:6px;font-size:15px;font-weight:700;color:var(--bad);line-height:1.35}
+.incbox{border:2px solid var(--warn);background:var(--warn-soft,rgba(200,120,0,.1));border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px;line-height:1.45}.incbox .btn{margin-top:8px;display:block}
 .nap-line{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;margin:2px 0 4px}.nap-line i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .fxp i{font-style:normal;font-size:12px;font-weight:700;opacity:.8}
 .fxp[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -735,7 +737,13 @@ function usualsByTime(){const sv=savedList();const n=hm2min(nowHM()),t=todayStr(
   return sv.map((u,i)=>({...u,_s:(sc[normName(u.name)]||0)*10-i})).sort((a,b)=>b._s-a._s)}
 const savedList=()=>Object.entries(col.saved).map(([id,m])=>({id,...m})).sort((a,b)=>(a.order??99)-(b.order??99));
 function totals(d){const t={kcal:0,protein:0,carbs:0,fat:0,n:0};for(const m of mealsOn(d)){t.kcal+=+m.kcal||0;t.protein+=+m.protein||0;t.carbs+=+m.carbs||0;t.fat+=+m.fat||0;t.n++}return t}
-const isWalk=w=>!!(w.walkDay||(w.source==="Apple Watch sync"&&/walk/i.test(w.name||"")));const isTrain=w=>!isWalk(w);/* Walks with Drake: calories count, training stats don't */
+const isWalk=w=>!!(w.walkDay||(w.source==="Apple Watch sync"&&/walk/i.test(w.name||"")));const isTrain=w=>!isWalk(w)&&!looksIncomplete(w);
+/* A synced watch workout that can't be the real session: a strength session under 10 min, a resting heart rate (under 75), or almost no
+   calories for its length. Usually the watch stopped early. It stays out of training stats until it's fixed or confirmed. Yoga and walks are exempt. */
+function looksIncomplete(w){if(!w||w.confirmed||w.walkDay||w.source!=="Apple Watch sync"||w.type==="yoga"||/walk/i.test(w.name||""))return false;
+  const m=+w.minutes||0,hr=+w.avgHr||0,k=w.kcal==null||w.kcal===""?null:+w.kcal;
+  return(w.type==="strength"&&m<10)||(m>=3&&hr>0&&hr<75)||(m>=10&&k!=null&&k/m<1.2)}
+function incompleteWhy(w){const b=[];if(+w.minutes)b.push(n0(w.minutes)+" min");if(w.kcal!=null&&w.kcal!=="")b.push(n0(w.kcal)+" kcal");if(+w.avgHr)b.push(n0(w.avgHr)+" bpm");return b.join(", ")}/* Walks with Drake: calories count, training stats don't */
 const burnOn=d=>workoutsOn(d).reduce((s,w)=>s+(+w.kcal||0),0);
 const waterOn=d=>+(col.water[d]?.ml)||0;
 function waterPace(){const s=S(),n=hm2min(nowHM()),o=hm2min(s.open),c=hm2min(s.close);if(!(c>o))return null;const f=Math.max(0,Math.min(1,(n-o)/(c-o)));return Math.round(s.waterMl*f/50)*50}
@@ -1519,7 +1527,7 @@ function cmpLine(w){const c=compareWorkout(w);if(!c)return"";const it=c.items.fi
 const isSwim=w=>w?.type==="swim"||/swim/i.test(w?.name||"");
 const swimPace=w=>{const m=+w.minutes,km=+w.distanceKm;if(!m||!km)return"";const sec=m*60/(km*10);return`${Math.floor(sec/60)}:${pad(Math.round(sec%60))}/100 m`};
 function wItem(w){const bits=[isSwim(w)?"Swim":TYPES[w.type]||w.type];if(+w.minutes)bits.push(n0(w.minutes)+" min");if(+w.distanceKm)bits.push(isSwim(w)?n0(w.distanceKm*1000)+" m"+(swimPace(w)?" · "+swimPace(w):""):n1(w.distanceKm)+" km");if(+w.volumeKg)bits.push(n0(w.volumeKg)+" lb volume");if(+w.avgHr)bits.push("♥ "+n0(w.avgHr)+" bpm");
-  return`<button class="item" data-act="editWorkout" data-id="${esc(w.id)}"><span class="t" style="border-left:3px solid ${typeColor(w.type)};padding-left:6px">${short(w.date)}<br>${fmtT(w.time)}</span><span class="n">${esc(w.name)}<div class="m">${esc(bits.join(" · "))}${w.note?" · "+esc(w.note):""}</div>${w.needsVol&&!+w.volumeKg?`<div class="cmp down">＋ Tap to add volume (lb)</div>`:""}${cmpLine(w)}</span><span class="k">${+w.kcal?n0(w.kcal)+"<small>kcal</small>":""}</span></button>`}
+  return`<button class="item" data-act="editWorkout" data-id="${esc(w.id)}"><span class="t" style="border-left:3px solid ${typeColor(w.type)};padding-left:6px">${short(w.date)}<br>${fmtT(w.time)}</span><span class="n">${esc(w.name)}<div class="m">${esc(bits.join(" · "))}${w.note?" · "+esc(w.note):""}</div>${looksIncomplete(w)?`<div class="incw">⚠ Looks incomplete: the watch recorded only ${esc(incompleteWhy(w))}. Tap to fix. Not counted until then.</div>`:""}${w.needsVol&&!+w.volumeKg?`<div class="cmp down">＋ Tap to add volume (lb)</div>`:""}${cmpLine(w)}</span><span class="k">${+w.kcal?n0(w.kcal)+"<small>kcal</small>":""}</span></button>`}
 function normName(n){return String(n||"").toLowerCase().replace(/\(.*?\)/g," ").replace(/^(breakfast|lunch|dinner|snack|treat)\s*[:\-]\s*/,"").replace(/[^a-z ]+/g," ").replace(/\b(a|an|the|of|with|and|about|small|large|half|cup|bowl|plate|g|ml)\b/g," ").replace(/\s+/g," ").trim().split(" ").slice(0,5).join(" ")}
 function usualCandidates(){
   const t=todayStr(),since=addDays(t,-30),s=S(),dis=new Set(s.usualDismissed||[]);
@@ -2178,6 +2186,7 @@ function workoutSheet(w){
   const isNew=!w;const s=S();const p=planOn(date);
   w=w||{type:p.kind==="strength"?"strength":p.kind==="cardio"?"run":p.kind==="cross"?"cross":"yoga",name:p.kind==="rest"?"":p.title,minutes:"",kcal:"",volumeKg:"",distanceKm:"",avgHr:"",note:"",date:date,time:date===todayStr()?nowHM():"07:00"};
   openSheet(`<div class="head"><h3>${isNew?"Log workout":"Edit workout"}</h3><button class="iconbtn" data-x aria-label="Close">✕</button></div>
+  ${!isNew&&looksIncomplete(w)?`<div class="incbox"><b>This looks incomplete.</b> The watch recorded only ${esc(incompleteWhy(w))}, which is usually the watch stopping early. Enter the real numbers from Peloton below (or send the Coach a screenshot), then save. <button type="button" class="btn sm ghost" id="wOk">It's right, keep it</button></div>`:""}
   <form class="form" id="wForm">
     <div class="f h"><label for="wType">Type</label><select id="wType">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${w.type===k?"selected":""}>${v}</option>`).join("")}</select></div>
     <div class="f h"><label for="wName">Name</label><input id="wName" value="${esc(w.name)}" required></div>
@@ -2192,12 +2201,13 @@ function workoutSheet(w){
     <div class="f row" style="flex-direction:row;gap:8px"><button class="btn" style="flex:1" type="submit">${isNew?"Log workout":"Save changes"}</button>${isNew?"":`<button type="button" class="btn danger" id="wDel">Delete</button>`}</div>
   </form>`,async el=>{
     el.querySelector("[data-x]").onclick=closeSheet;
+    const ok=el.querySelector("#wOk");if(ok)ok.onclick=async()=>{closeSheet();await safe(store.set("workouts",w.id,{...col.workouts[w.id],confirmed:true}),"Kept as recorded")};
     if(!isNew)twoStep(el.querySelector("#wDel"),async()=>{closeSheet();await safe(store.del("workouts",w.id),"Workout deleted")});
     {const ts=el.querySelector("#wType"),km=el.querySelector("#wKm"),lb=el.querySelector("#wKmL");let wasSwim=ts.value==="swim";
      ts.onchange=()=>{const sw=ts.value==="swim";if(sw!==wasSwim){const v=num(km.value);if(v)km.value=sw?Math.round(v*1000):Math.round(v)/1000;lb.textContent=sw?"Distance m":"Distance km";wasSwim=sw}}}
     el.querySelector("#wForm").onsubmit=async e=>{e.preventDefault();
       const data={type:fv("wType"),name:fv("wName").trim(),minutes:num(fv("wMin")),kcal:num(fv("wKcal")),volumeKg:num(fv("wVol")),distanceKm:fv("wType")==="swim"&&num(fv("wKm"))?num(fv("wKm"))/1000:num(fv("wKm")),avgHr:num(fv("wHr")),date:fv("wDate")||date,time:fv("wTime")||nowHM(),note:fv("wNote").trim()};
-      if(!data.name)return;closeSheet();await safe(isNew?store.add("workouts",{...data,created:Date.now()}):store.set("workouts",w.id,{...col.workouts[w.id],...data}),isNew?"Logged "+data.name:"Saved")};
+      if(!data.name)return;closeSheet();await safe(isNew?store.add("workouts",{...data,created:Date.now()}):store.set("workouts",w.id,{...col.workouts[w.id],...data,confirmed:true}),isNew?"Logged "+data.name:"Saved")};
   });
 }
 function weightSheet(){
@@ -2309,7 +2319,7 @@ function settingsSheet(){
 
 /* ---------- coach (ElevenLabs agent: voice + text) ---------- */
 let conv=null,convMode=null,convStatus="disconnected",agentSpeaking=false,idleTimer=null,pendingActions=[],awaiting=false,saveChatT=null;
-function dayDigest(d){const t=totals(d);const ws=workoutsOn(d);const hl=healthOn(d);return`${d} (${DOW[dow(d)]})${isTravel(d)?" [TRAVEL DAY]":""}${hl?.sleepMin?` [Sleep: ${fmtHM(hl.sleepMin)}${hl.bed?`, ${hl.bed}-${hl.wake}`:""}${hl.stages?.deep?`, deep ${fmtHM(hl.stages.deep)}, REM ${fmtHM(hl.stages.rem)}`:""}${hl.napMin?`, plus a ${fmtHM(hl.napMin)} nap`:""}]`:""}${hl?.activeKcal?` [Watch: ${n0(hl.activeKcal)} active kcal, ${n0(hl.steps)} steps]`:""}: ${t.n?`${n0(t.kcal)} kcal, P${n0(t.protein)} C${n0(t.carbs)} F${n0(t.fat)}`:"no food logged"}; water ${n0(waterOn(d))} ml; workouts: ${ws.length?ws.map(w=>`${w.name} (${isWalk(w)?"daily activity, not training":w.type}${w.minutes?", "+w.minutes+" min":""}${w.distanceKm?", "+w.distanceKm+" km":""}${w.volumeKg?", "+w.volumeKg+" lb vol":""}${w.avgHr?", avg HR "+w.avgHr+" bpm":""}${w.kcal?", "+w.kcal+" kcal":""})`).join("; "):"none"}`}
+function dayDigest(d){const t=totals(d);const ws=workoutsOn(d);const hl=healthOn(d);return`${d} (${DOW[dow(d)]})${isTravel(d)?" [TRAVEL DAY]":""}${hl?.sleepMin?` [Sleep: ${fmtHM(hl.sleepMin)}${hl.bed?`, ${hl.bed}-${hl.wake}`:""}${hl.stages?.deep?`, deep ${fmtHM(hl.stages.deep)}, REM ${fmtHM(hl.stages.rem)}`:""}${hl.napMin?`, plus a ${fmtHM(hl.napMin)} nap`:""}]`:""}${hl?.activeKcal?` [Watch: ${n0(hl.activeKcal)} active kcal, ${n0(hl.steps)} steps]`:""}: ${t.n?`${n0(t.kcal)} kcal, P${n0(t.protein)} C${n0(t.carbs)} F${n0(t.fat)}`:"no food logged"}; water ${n0(waterOn(d))} ml; workouts: ${ws.length?ws.map(w=>`${w.name} (${isWalk(w)?"daily activity, not training":w.type}${w.minutes?", "+w.minutes+" min":""}${w.distanceKm?", "+w.distanceKm+" km":""}${w.volumeKg?", "+w.volumeKg+" lb vol":""}${w.avgHr?", avg HR "+w.avgHr+" bpm":""}${w.kcal?", "+w.kcal+" kcal":""}${looksIncomplete(w)?", LOOKS INCOMPLETE: the watch likely stopped early; not counted in training stats. Ask for the Peloton summary (or real minutes, kcal, avg HR) and fix it with update_entry":""})`).join("; "):"none"}`}
 function buildContext(){
   const s=S(),t=todayStr(),now=nowHM(),ws=weekStart(t),[cLo,cHi]=carbRange(s);
   const today=mealsOn(t);
@@ -2343,8 +2353,10 @@ function clientTools(){return{
     const en=String(p.estimated||"").trim().slice(0,160),cf=["high","medium","low"].includes(p.confidence)?p.confidence:"";if(en||cf)d.est={note:en,conf:cf||"medium"};
     const id=await store.add("meals",d);pendingActions.push({text:`Logged ${d.name} · ${d.kcal} kcal, ${d.protein} g protein${dayTag(d.date)}`,meal:id});return JSON.stringify({id,...d,...dayLine(d.date)})},
   log_workout:async p=>{const d={type:TYPES[p.type]?p.type:"other",name:String(p.name||"Workout").slice(0,120),minutes:num(p.minutes),kcal:num(p.kcal),distanceKm:num(p.distance_km),volumeKg:num(p.volume_lb??p.volume_kg),avgHr:num(p.avg_hr),date:okDate(p.date),time:okTime(p.time),note:"",created:Date.now()};
-    if(d.type==="strength"){const tm=hm2min(d.time);const hit=Object.entries(col.workouts).find(([,w])=>w.date===d.date&&w.needsVol&&!+w.volumeKg&&((tm!=null&&w.time&&Math.abs(hm2min(w.time)-tm)<=120)||(+d.minutes&&+w.minutes&&Math.abs(+d.minutes - +w.minutes)<=Math.max(4,+w.minutes*.15))||!d.time));
-      if(hit){const [hid,w]=hit;const m={...w,name:d.name||w.name,volumeKg:d.volumeKg||w.volumeKg,avgHr:w.avgHr||d.avgHr,kcal:w.kcal||d.kcal,minutes:w.minutes||d.minutes,needsVol:!(d.volumeKg||w.volumeKg)};await store.set("workouts",hid,m);pendingActions.push(`Added volume to Apple Watch session: ${m.name}${dayTag(m.date)}`);
+    if(d.type==="strength"){const tm=hm2min(d.time);const hit=Object.entries(col.workouts).find(([,w])=>w.date===d.date&&((w.needsVol&&!+w.volumeKg)||(w.type==="strength"&&looksIncomplete(w)))&&((tm!=null&&w.time&&Math.abs(hm2min(w.time)-tm)<=120)||(+d.minutes&&+w.minutes&&Math.abs(+d.minutes - +w.minutes)<=Math.max(4,+w.minutes*.15))||!d.time));
+      if(hit){const [hid,w]=hit;const bad=looksIncomplete(w);/* a watch record that stopped early loses to the Peloton summary */
+        const pick=(a,b)=>bad?(+a?a:b):(+b?b:a);
+        const m={...w,name:d.name||w.name,volumeKg:d.volumeKg||w.volumeKg,avgHr:pick(d.avgHr,w.avgHr),kcal:pick(d.kcal,w.kcal),minutes:pick(d.minutes,w.minutes),needsVol:!(d.volumeKg||w.volumeKg),...(bad?{confirmed:true}:{})};await store.set("workouts",hid,m);pendingActions.push(bad?`Fixed the incomplete watch record with the Peloton numbers: ${m.name}${dayTag(m.date)}`:`Added volume to Apple Watch session: ${m.name}${dayTag(m.date)}`);
         return JSON.stringify({id:hid,...m,merged_into_apple_watch_entry:true,compare_to_similar:compareWorkout({id:hid,...m})||"no similar session in the last 8 weeks"})}}
     const id=await store.add("workouts",d);pendingActions.push(`Logged workout: ${d.name}${dayTag(d.date)}`);const cmp=compareWorkout({id,...d});const bi=blockInfo(d.date);
     return JSON.stringify({id,...d,compare_to_similar:cmp||"no similar session in the last 8 weeks",training_block:bi?bi.label:null})},
@@ -2359,7 +2371,7 @@ function clientTools(){return{
     const o={...ex};const nz=v=>v!==undefined&&v!==null&&v!=="";
     if(nz(p.name))o.name=String(p.name).slice(0,140);if(nz(p.date))o.date=okDate(p.date);if(nz(p.time)&&/^\d\d:\d\d$/.test(p.time))o.time=p.time;
     if(c==="meals"){for(const k of["kcal","protein","carbs","fat"])if(nz(p[k]))o[k]=Math.round(+p[k]||0);if(o.est){delete o.est;o.adjusted=true}}
-    else{if(nz(p.type)&&TYPES[p.type])o.type=p.type;if(nz(p.minutes))o.minutes=num(p.minutes);if(nz(p.kcal))o.kcal=num(p.kcal);if(nz(p.distance_km))o.distanceKm=num(p.distance_km);if(nz(p.volume_lb))o.volumeKg=num(p.volume_lb);if(nz(p.avg_hr))o.avgHr=num(p.avg_hr)}
+    else{if(nz(p.type)&&TYPES[p.type])o.type=p.type;if(nz(p.minutes))o.minutes=num(p.minutes);if(nz(p.kcal))o.kcal=num(p.kcal);if(nz(p.distance_km))o.distanceKm=num(p.distance_km);if(nz(p.volume_lb))o.volumeKg=num(p.volume_lb);if(nz(p.avg_hr))o.avgHr=num(p.avg_hr);if(["minutes","kcal","avg_hr"].some(k=>nz(p[k])))o.confirmed=true}
     await store.set(c,id,o);const ch=[];if(o.date!==ex.date)ch.push("moved to "+short(o.date));if(o.time!==ex.time)ch.push(fmtT(o.time));if(c==="meals"&&(o.kcal!==ex.kcal||o.protein!==ex.protein))ch.push(`${o.kcal} kcal, ${o.protein} g protein`);if(o.name!==ex.name)ch.push("renamed");
     pendingActions.push(c==="meals"?{text:`Updated ${o.name}${ch.length?" · "+ch.join(", "):""}${dayTag(o.date)}`,meal:id}:`Updated workout: ${o.name}${ch.length?" · "+ch.join(", "):""}${dayTag(o.date)}`);
     return JSON.stringify({ok:true,id,...o,...dayLine(o.date)})},
@@ -2793,7 +2805,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("pointerup",e=>{if(st&&e.pointerId===st.id)end()});document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id)end()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-20j"; /* bump on every change so phones reload */
+const BUILD="2026-12-25a"; /* bump on every change so phones reload */
 /* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
    switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
    The plain address is also refetched past the cache, so the next launch opens the new version directly. */

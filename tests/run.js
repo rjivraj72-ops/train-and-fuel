@@ -334,6 +334,11 @@ async function open(browser, port, files, hash = "#today") {
         await p2.evaluate(() => document.activeElement?.blur()); await p2.waitForTimeout(200); await p2.focus("#chatIn"); await p2.waitForTimeout(500);
         const r = await p2.evaluate(() => { const c = document.querySelector("#composer"), l = document.getElementById("chatLog").getBoundingClientRect(); const f = (c.querySelector("textarea,#chatIn")).getBoundingClientRect(); return { boxL: Math.round(c.getBoundingClientRect().left), logL: Math.round(l.left), fieldL: Math.round(f.left), pinned: c.classList.contains("pin") }; });
         check("Pinned box lines up with the chat even with a wide screen-edge inset", r.pinned && Math.abs(r.boxL - r.logL) <= 2 && r.fieldL - r.logL < 40, r); }
+      { const li = await p2.evaluate(() => { const W = o => ({ source: "Apple Watch sync", date: "2026-12-25", ...o });
+          return [looksIncomplete(W({ type: "strength", minutes: 4.7, kcal: 2, avgHr: 70 })), looksIncomplete(W({ type: "strength", minutes: 45, kcal: 200, avgHr: 95 })),
+            looksIncomplete(W({ type: "yoga", minutes: 16, kcal: 50, avgHr: 70 })), looksIncomplete(W({ type: "strength", minutes: 4.7, kcal: 2, avgHr: 70, confirmed: true })),
+            looksIncomplete(W({ type: "run", minutes: 30, kcal: 10, avgHr: 130 })), isTrain(W({ type: "strength", minutes: 4.7, kcal: 2, avgHr: 70 }))]; });
+        check("Incomplete watch workouts are flagged and left out of training stats", JSON.stringify(li) === "[true,false,false,false,true,false]", li); }
       // A newer version appears while you're typing: a tap-to-refresh bar shows instead of reloading under you
       await p2.route(/index\.html\?check=/, r => r.fulfill({ contentType: "text/html", body: 'const BUILD="2099-01-01a"' }));
       const ub = await p2.evaluate(async () => { lastBuildCheck = 0; document.querySelector("#chatIn").focus(); await checkBuild(); const b = document.getElementById("updBar"); return { bar: !!b, txt: b?.textContent || "", url: location.search }; });
