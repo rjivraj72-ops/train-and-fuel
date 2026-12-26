@@ -2243,7 +2243,7 @@ function healthSheet(){
   const body='{"date":"[Day]","activeKcal":"[Active]","steps":"[Steps]","weightLb":"[Weight]","sleep":"[Sleep]","workouts":"[Workouts]"}';
   const ks=Object.keys(col.health||{}).sort();const lk=ks[ks.length-1],L=lk?col.health[lk]:null;
   const diag=L?`<div class="card" style="margin:10px 0;padding:14px;background:var(--surface-2)"><div class="eyebrow">Last sync received · ${esc(short(lk))}</div>
-    <div class="small" style="line-height:1.7;margin-top:6px">Active ${n0(L.activeKcal||0)} kcal · ${n0(L.steps||0)} steps<br>
+    <div class="small" style="line-height:1.7;margin-top:6px">${+L.activeKcal||+L.steps?`Active ${n0(L.activeKcal||0)} kcal · ${n0(L.steps||0)} steps<br>`:""}
     Sleep: ${L.sleepMin?`<b>${fmtHM(L.sleepMin)}</b>${L.bed?` (${fmtT(L.bed)} to ${fmtT(L.wake)})`:""}${L.stages?.deep?` · deep ${fmtHM(L.stages.deep)}, REM ${fmtHM(L.stages.rem)}, core ${fmtHM(L.stages.core)}`:""}`:L.sleepRaw?"received but couldn't read it (see raw below)":"not sent"}<br>
     Workouts: ${L.workoutsRaw?"received (raw below)":"not sent"}</div>
     ${L.sleepRaw&&!L.sleepMin?`<div class="f"><label>Sleep raw</label><textarea readonly rows="3">${esc(L.sleepRaw)}</textarea></div>`:""}
@@ -2805,7 +2805,7 @@ let lastDay=todayStr();setInterval(()=>{const t=todayStr();if(t!==lastDay){if(da
   document.addEventListener("pointerup",e=>{if(st&&e.pointerId===st.id)end()});document.addEventListener("pointercancel",e=>{if(st&&e.pointerId===st.id)end()});
 })();
 /* ---------- boot ---------- */
-const BUILD="2026-12-25a"; /* bump on every change so phones reload */
+const BUILD="2026-12-25b"; /* bump on every change so phones reload */
 /* Updates: look for a newer version when the app opens and each time it comes back to the front. Right after launch it just
    switches (you haven't started anything yet). Later it shows a bar to tap, so nothing reloads while you're typing.
    The plain address is also refetched past the cache, so the next launch opens the new version directly. */
